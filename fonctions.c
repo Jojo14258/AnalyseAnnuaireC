@@ -109,10 +109,10 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
     printf("Client ajouté avec succès.\n");
     return 1;
 }
- 
 
 
-int recherche_textuelle(int n, CLIENT clients[], char motif[]){
+
+int recherche_textuelle(int n, Client clients[], char motif[]){
     int longueur;
     int long_motif = taille(motif);
     int nb;
@@ -155,12 +155,5 @@ int taille(char motif[]){
     }
     return i;
 }
-
-
-
-
-
-
-
 
 

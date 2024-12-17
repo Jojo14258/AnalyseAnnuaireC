@@ -2,89 +2,117 @@
 #include <stdlib.h>
 #include <string.h>
 #include "type.h"
-
-void enregistrer_csv(FILE *fic, CLIENT *clients);
-void ajouter_client (CLIENT clients[]);
-
-int recherche_textuelle(int n, CLIENT *clients, char motif[]);
-int taille(char motif[]);
-int est_correspondant(char carac1[], char carac2[]);
+#define MAX_CLIENTS 100
 
 
 
 
-void enregistrer_csv(FILE *fic, CLIENT *clients) {
-    //Cette fonction ajoute par effet de bord les données de l'annuaire.csv à la structure client.
+
+int enregistrer_csv(FILE *fic, Client *clients, int max_clients) {
     char ligne[300];
+    int client_count = 0;
 
-    int client_index = 0;
+    while (fgets(ligne, sizeof(ligne), fic) && client_count < max_clients) {
+        char *token;
+        token = strtok(ligne, ",");
 
-    while (fgets(ligne, sizeof(ligne), fic) && client_index < 10) {
-        int index = 0;
-        char temp[70];
+        // Lire les champs et les stocker
+        if (token) strcpy(clients[client_count].prenom, token);
+        token = strtok(NULL, ",");
+        if (token) strcpy(clients[client_count].nom, token);
+        token = strtok(NULL, ",");
+        if (token) strcpy(clients[client_count].ville_cp, token);
+        token = strtok(NULL, ",");
+        if (token) strcpy(clients[client_count].telephone, token);
+        token = strtok(NULL, ",");
+        if (token) strcpy(clients[client_count].adresse_mel, token);
+        token = strtok(NULL, ",");
+        if (token) strcpy(clients[client_count].profession, token);
+        token = strtok(NULL, ",");
+        if (token) strcpy(clients[client_count].date_naissance, token);
 
-        // Recupération du premier champ (prenom)
-        int i = 0;
-        while (ligne[index] != ',' && ligne[index] != '\n') {
-            temp[i++] = ligne[index++];
-        }
-        temp[i] = '\0';
-        strcpy(clients[client_index].prenom, temp);
-        index++;
-
-
-
-        i = 0;
-         // Recupération du 2ème champ (nom)
-        while (ligne[index] != ',' && ligne[index] != '\n') {   //
-            temp[i++] = ligne[index++];
-        }
-        temp[i] = '\0';
-        strcpy(clients[client_index].nom, temp);
-        index++;
-
-
-        //printf("Prenom: %s\n", clients[client_index].prenom);
-        //printf("Nom: %s\n", clients[client_index].nom);
-
-
-
-        client_index++;
+        client_count++;
     }
+
+    return client_count; // Retourne le nombre de clients lus
 }
 
 
-void ajouter_client (CLIENT clients[]) {
-	printf("Entrer le prénom : ");
-	fgets(clients[1].prenom, 51, stdin) ;
+void afficher_clients(Client *clients, int nb_clients) {
+    for (int i = 0; i < nb_clients; i++) {
+        printf("\nClient %d:\n%s %s, %s\n%s, %s\n%s, %s\n",
+            i + 1,
+            clients[i].prenom,
+            clients[i].nom,
+            clients[i].ville_cp,
+            clients[i].telephone,
+            clients[i].adresse_mel,
+            clients[i].profession,
+            clients[i].date_naissance);
+        }
 
-	printf("Entrer le nom : ");
-	fgets(clients[1].nom, 51, stdin) ;
+}
 
-	printf("Entrer la ville et le code postale séparés d'un espace : ");
-	fgets(clients[1].ville_cp, 51, stdin) ;
+int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
+    FILE * fic = fopen("annuaire_test.csv", "a");
+    if (fic == NULL) {
+        printf("Échec ouverture fichier.\n");
+        exit(EXIT_FAILURE);
+    }
 
+    if (*nb_clients >= max_clients) {
+        printf("Erreur : le tableau des clients est plein.\n");
+        return 0;
+    }
 
-	printf("Entrer le telephone : "); //un entier ou une chaine de caractère???
-	fgets(clients[1].telephone, 11, stdin) ;
+    printf("Ajout d'un nouveau client :\n");
 
+    // Lecture des informations du nouveau client
+    printf("Prénom : ");
+    scanf("%69s", clients[*nb_clients].prenom);
 
-	printf("Entrer l'adresse mel : ");
-	fgets(clients[1].adresse_mel, 70, stdin) ;
+    printf("Nom : ");
+    scanf("%69s", clients[*nb_clients].nom);
 
+    printf("Ville et CP : ");
+    scanf(" %69[^\n]", clients[*nb_clients].ville_cp);
 
-	printf("Entrer la profession : ");
-	fgets(clients[1].profession, 50, stdin) ;
+    printf("Téléphone : ");
+    scanf("%69s", clients[*nb_clients].telephone);
 
+    printf("Adresse e-mail : ");
+    scanf("%69s", clients[*nb_clients].adresse_mel);
 
-	printf("Entrer la date de naissance (JJ/MM/YYYY) : ");
-	fgets(clients[1].date_naissance, 11, stdin) ;
+    printf("Profession : ");
+    scanf("%69s", clients[*nb_clients].profession);
 
+    printf("Date de naissance (jj/mm/aaaa) : ");
+    scanf("%69s", clients[*nb_clients].date_naissance);
+
+     if (fic) {
+        fprintf(fic, "%s,%s,%s,%s,%s,%s,%s\n",
+                clients[*nb_clients].prenom,
+                clients[*nb_clients].nom,
+                clients[*nb_clients].ville_cp,
+                clients[*nb_clients].telephone,
+                clients[*nb_clients].adresse_mel,
+                clients[*nb_clients].profession,
+                clients[*nb_clients].date_naissance);
+    } else {
+        printf("Erreur : impossible d'écrire dans le fichier.\n");
+        return 0;
+    }
+
+    // Incrémenter le compteur de clients
+    (*nb_clients)++;
+
+    printf("Client ajouté avec succès.\n");
+    return 1;
 }
 
 
 
-int recherche_textuelle(int n, CLIENT clients[], char motif[]){
+int recherche_textuelle(int n, Client clients[], char motif[]){
     int longueur;
     int long_motif = taille(motif);
     int nb;
@@ -127,3 +155,5 @@ int taille(char motif[]){
     }
     return i;
 }
+
+

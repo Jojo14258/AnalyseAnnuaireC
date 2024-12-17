@@ -9,6 +9,6 @@ typedef struct {
 	char adresse_mel[70];
 	char profession[50];
 	char date_naissance[11];
-} CLIENT;
+} Client;
 
 #endif // TYPE_H_INCLUDED

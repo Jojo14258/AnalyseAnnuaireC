@@ -9,7 +9,7 @@
 #define MAX_CLIENTS 100
 
 int main() {
-    CLIENT client[10];  //Nombre de client dans le tableau de structure, ici 10
+    Client client[10];  //Nombre de client dans le tableau de structure, ici 10
 
     // Ouvrir le fichier CSV
     FILE * fic = fopen(CHEMIN, "r");
@@ -18,7 +18,7 @@ int main() {
         exit(EXIT_FAILURE);
     }
 
- 
+
     //étape 1 : enregister les clients existants dans le fichier csv > tableau de structure client
 
     Client clients[MAX_CLIENTS];
@@ -96,5 +96,5 @@ int main() {
 
 
     fclose(fic);
-    return 0; 
+    return 0;
 }

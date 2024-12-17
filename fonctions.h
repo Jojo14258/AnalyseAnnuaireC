@@ -3,11 +3,11 @@
 
 #include "type.h"
 
-void enregistrer_csv (FILE *fic, Client *clients, int MAX_CLIENTS) ;
+int enregistrer_csv (FILE *fic, Client *clients, int MAX_CLIENTS) ;
 void afficher_clients(Client *clients, int nb_clients) ;
 int ajouter_client(Client *clients, int *nb_clients, int max_clients);
 
-int recherche_textuelle(int n, CLIENT *clients, char motif[]);
+int recherche_textuelle(int n, Client *clients, char motif[]);
 int taille(char motif[]);
 int est_correspondant(char carac1[], char carac2[]);
 
