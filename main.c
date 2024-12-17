@@ -6,6 +6,7 @@
 #include "type.h"
 
 #define CHEMIN "annuaire_exemple.csv"
+#define MAX_CLIENTS 100
 
 int main() {
     CLIENT client[10];  //Nombre de client dans le tableau de structure, ici 10
@@ -13,13 +14,16 @@ int main() {
     // Ouvrir le fichier CSV
     FILE * fic = fopen(CHEMIN, "r");
     if (fic == NULL) {
-        printf("Échec ouverture fichier.\n");
+        printf("Echec ouverture fichier.\n");
         exit(EXIT_FAILURE);
     }
 
  
     //étape 1 : enregister les clients existants dans le fichier csv > tableau de structure client
-    enregistrer_csv (fic, client);
+
+    Client clients[MAX_CLIENTS];
+    int nb_clients = enregistrer_csv(fic, clients, MAX_CLIENTS);
+    printf("\nNombre de clients lus : %d\n", nb_clients);
 
 
 
@@ -28,8 +32,8 @@ int main() {
     int choix;
     do {
         printf("\nMenu de Gestion de l'Annuaire\n");
-        printf("1. Afficher tous les clients\n");
-        printf("2. Ajouter un nouveau client\n");
+        printf("1. Afficher l'annuaire\n");
+        printf("2. Ajouter un client\n");
         printf("3. Modifier un client\n");
         printf("4. Supprimer un client\n");
         printf("5. Rechercher un client\n");
@@ -41,14 +45,11 @@ int main() {
 
         switch (choix) {
             case 1: //étape 2 : afficher tous les clients
-                for (int i = 0; i < 10; i++) {
-                    printf("client %d : ", i);
-                    afficherClient(client[i]);
-                }
+                afficher_clients(clients, nb_clients);
                 break;
 
             case 2: //étape 3 : ajouter un client dans la structure + écrire sur le fichier csv
-                ajouter_client(client, fic);
+                ajouter_client(clients, &nb_clients, MAX_CLIENTS);
                 break;
 
             case 3:
