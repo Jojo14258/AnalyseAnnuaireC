@@ -3,84 +3,159 @@
 #include <string.h>
 #include "type.h"
 
-void enregistrer_csv(FILE *fic, CLIENT *clients);
-void ajouter_client (CLIENT clients[]);
-
-int recherche_textuelle(int n, CLIENT *clients, char motif[]);
-int taille(char motif[]);
-int est_correspondant(char carac1[], char carac2[]);
 
 
 
-
-void enregistrer_csv(FILE *fic, CLIENT *clients) {
-    //Cette fonction ajoute par effet de bord les données de l'annuaire.csv à la structure client.
+void enregister_csv (FILE *fic, CLIENT client[], int nb_client) {
     char ligne[300];
 
-    int client_index = 0;
+    while (fgets(ligne, sizeof(ligne), fic)) {
 
-    while (fgets(ligne, sizeof(ligne), fic) && client_index < 10) {
         int index = 0;
-        char temp[70];
+        char temp[70];  // Variable temporaire pour chaque champ
 
-        // Recupération du premier champ (prenom)
+        // Lire le prénom
         int i = 0;
-        while (ligne[index] != ',' && ligne[index] != '\n') {
+        while (ligne[index] != ',' && ligne[index] != '\0') {
             temp[i++] = ligne[index++];
         }
-        temp[i] = '\0';
-        strcpy(clients[client_index].prenom, temp);
-        index++;
+        temp[i] = '\0';  // Terminaison de la chaîne
+        strcpy(client[nb_client].prenom, temp);
+        index++;  // Passer la virgule
 
-
-
+        // Lire le nom
         i = 0;
-         // Recupération du 2ème champ (nom)
-        while (ligne[index] != ',' && ligne[index] != '\n') {   //
+        while (ligne[index] != ',' && ligne[index] != '\0') {
             temp[i++] = ligne[index++];
         }
         temp[i] = '\0';
-        strcpy(clients[client_index].nom, temp);
+        strcpy(client[nb_client].nom, temp);
         index++;
 
+        //lire ville_cp
+        i = 0;
+        while (ligne[index] != ',' && ligne[index] != '\0') {
+            temp[i++] = ligne[index++];
+        }
+        temp[i] = '\0';
+        strcpy(client[nb_client].ville_cp, temp);
+        index++;
 
-        //printf("Prenom: %s\n", clients[client_index].prenom);
-        //printf("Nom: %s\n", clients[client_index].nom);
+        // Lire le telephone
+        i = 0;
+        while (ligne[index] != ',' && ligne[index] != '\0') {
+            temp[i++] = ligne[index++];
+        }
+        temp[i] = '\0';
+        strcpy(client[nb_client].telephone, temp);
+        index++;
 
+        // Lire l'adresse mel
+        i = 0;
+        while (ligne[index] != ',' && ligne[index] != '\0') {
+            temp[i++] = ligne[index++];
+        }
+        temp[i] = '\0';
+        strcpy(client[nb_client].adresse_mel, temp);
+        index++;
 
+        // Lire le profession
+        i = 0;
+        while (ligne[index] != ',' && ligne[index] != '\0') {
+            temp[i++] = ligne[index++];
+        }
+        temp[i] = '\0';
+        strcpy(client[nb_client].profession, temp);
+        index++;
 
-        client_index++;
+        // Lire la date de naissance
+        i = 0;
+        while (ligne[index] != ',' && ligne[index] != '\0') {
+            temp[i++] = ligne[index++];
+        }
+        temp[i] = '\0';
+        strcpy(client[nb_client].date_naissance, temp);
+        index++;
+
+        (nb_client)++;
+        //printf("%d : Prénom: %s\tNom: %s\tAdresse: %s\tTéléphone: %s\tAdresse mel: %s\tProfession: %s\tDate de naissance: %s\t\n ", nb_client, client.prenom, client.nom, client.ville_cp, client.telephone, client.adresse_mel, client.profession, client.date_naissance);
     }
 }
 
 
-void ajouter_client (CLIENT clients[]) {
+
+
+void ajouter_client (CLIENT clients[], char *nomFichier) {
 	printf("Entrer le prénom : ");
-	fgets(clients[1].prenom, 51, stdin) ;
-
+	fgets(clients.prenom, 51, stdin) ;
+	
 	printf("Entrer le nom : ");
-	fgets(clients[1].nom, 51, stdin) ;
-
+	fgets(clients.nom, 51, stdin) ;
+	
 	printf("Entrer la ville et le code postale séparés d'un espace : ");
-	fgets(clients[1].ville_cp, 51, stdin) ;
-
-
+	fgets(clients.ville_cp, 51, stdin) ;
+	
+	
 	printf("Entrer le telephone : "); //un entier ou une chaine de caractère???
-	fgets(clients[1].telephone, 11, stdin) ;
-
-
+	fgets(clients.telephone, 11, stdin) ;
+	
+	
 	printf("Entrer l'adresse mel : ");
-	fgets(clients[1].adresse_mel, 70, stdin) ;
-
-
+	fgets(clients.adresse_mel, 70, stdin) ;
+	
+	
 	printf("Entrer la profession : ");
-	fgets(clients[1].profession, 50, stdin) ;
-
-
+	fgets(clients.profession, 50, stdin) ;
+	
+	
 	printf("Entrer la date de naissance (JJ/MM/YYYY) : ");
-	fgets(clients[1].date_naissance, 11, stdin) ;
+	fgets(clients.date_naissance, 11, stdin) ;
+	
+//écrire le client sur le fichier csv
+	FILE *fichier = fopen(nomFichier, "w");
+    if (!fichier) {
+        perror("Erreur d'ouverture du fichier");
+        return;
+    }
 
+    for (int i = 0; i < EOF; i++) {
+        fprintf(fichier, "%s,%s,%s, %s,%s,%s,%s,%s\n",
+                clients[i].prenom,
+                clients[i].nom,
+                clients[i].ville_cp,
+                clients[i].telephone,
+                clients[i].adresse_mel,
+                clients[i].profession,
+                clients[i].date_naissance);
+    }
+    fclose(fichier);
 }
+ 
+
+/** FONCTION QUI FONCTIONNE, J'AI FAIS QUELQUES CHANGEMENTS AU DFESSUS, IL FAUT QUE JE TESTE
+ * DONC IL EST IMPORTANT DE GARDER LA VERSION QUI MARCHE (JECROIS...)
+ * 
+ * 
+ void ecrireClients(const char *nomFichier, CLIENT *clients, int nombreClients) {
+    FILE *fichier = fopen(nomFichier, "w");
+    if (!fichier) {
+        perror("Erreur d'ouverture du fichier");
+        return;
+    }
+
+    for (int i = 0; i < nombreClients; i++) {
+        fprintf(fichier, "%s,%s,%s, %s,%s,%s,%s,%s\n",
+                clients[i].prenom,
+                clients[i].nom,
+                clients[i].ville_cp,
+                clients[i].telephone,
+                clients[i].adresse_mel,
+                clients[i].profession,
+                clients[i].date_naissance);
+    }
+    fclose(fichier);
+}
+ */
 
 
 
@@ -127,3 +202,12 @@ int taille(char motif[]){
     }
     return i;
 }
+
+
+
+
+
+
+
+
+
