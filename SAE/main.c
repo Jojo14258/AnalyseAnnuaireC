@@ -9,6 +9,7 @@
 #define MAX_CLIENTS 100
 
 int main() {
+
     Client client[10];  //Nombre de client dans le tableau de structure, ici 10
 
     // Ouvrir le fichier CSV
@@ -25,9 +26,6 @@ int main() {
     int nb_clients = enregistrer_csv(fic, clients, MAX_CLIENTS);
     printf("\nNombre de clients lus : %d\n", nb_clients);
 
-
-
-    printf("%d", recherche_textuelle(10, client, "Remy"));
 
     int choix;
     do {
@@ -66,16 +64,27 @@ int main() {
                 //supprimerClient(clients, &nombreClients, telephone);
                 break;
 
-            case 5:;
+            case 5:{
                 char critere[50];
-                //printf("Entrez le critère de recherche (nom, prénom, téléphone, mél): ");
+                int ligne_apparition[MAX_CLIENTS];
+                for(int i=0; i<MAX_CLIENTS; i++){
+                    ligne_apparition[i] = '\0';
+                }
+                char criteres[60]; //format : telephone, nom, prénom, mail
+               // printf("Entrez le critère de recherche (nom, prénom, téléphone, mail): ");
                 //scanf("%s", critere);
                 printf("Entrez le nom que vous souhaitez rechercher: ");
+
                 scanf("%s", critere);
-                printf("%d", recherche_textuelle(MAX_CLIENTS, clients, critere));
+                recherche_textuelle(MAX_CLIENTS, ligne_apparition, clients, critere); //retourne un tableau tab[MAX_CLIENTS] chaque element est une ligne
+                printf("Voici les lignes dans lesquelles apparait ce que vous cherchez\n\n");
+                for(int y=0; ligne_apparition[y] != '\0'; y++){
+                    printf("Ligne %d \n", ligne_apparition[y]);
+
+                }
 
                 break;
-
+                }
             case 6:
                 //afficherClientsAvecDonneesManquantes(clients, nombreClients);
                 break;

@@ -112,18 +112,18 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
 
 
 
-int recherche_textuelle(int n, Client clients[], char motif[]){
+int recherche_textuelle(int n, int apparition[n], Client clients[], char motif[]){
     int longueur;
     int long_motif = taille(motif);
-    int nb;
+    int nb[n];
+    int indice=0; //indice du tableau
     for(int i=0; i<n;i++){  //On parcourt les d'elements du tableau
-        printf("%s\n", clients[i].prenom);
         if(est_correspondant(clients[i].prenom, motif) == 0){ //Si tous les caracteres du motif correspondent
-            return i+1;
+            apparition[indice] = i+1;  //On enregistre les lignes d'apparition dans un tableau
+            indice++;
         }
-
     }
-    return -1;
+    return 1;
 }
 
 
