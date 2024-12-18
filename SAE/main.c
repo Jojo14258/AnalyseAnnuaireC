@@ -66,11 +66,14 @@ int main() {
                 //supprimerClient(clients, &nombreClients, telephone);
                 break;
 
-            case 5:
-                //char critere[50];
+            case 5:;
+                char critere[50];
                 //printf("Entrez le critère de recherche (nom, prénom, téléphone, mél): ");
                 //scanf("%s", critere);
-                //rechercherClient(clients, nombreClients, critere);
+                printf("Entrez le nom que vous souhaitez rechercher: ");
+                scanf("%s", critere);
+                printf("%d", recherche_textuelle(MAX_CLIENTS, clients, critere));
+
                 break;
 
             case 6:

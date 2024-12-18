@@ -18,22 +18,21 @@
 	<string.h>
 	"type.h"
 
-1734444867 source:z:\sae_dev2\sae_s1.01et2\sae\fonctions.c
+1734522819 source:z:\sae_dev2\sae_s1.01et2\sae\fonctions.c
 	<stdio.h>
 	<stdlib.h>
 	<string.h>
 	"type.h"
 
-1734444835 z:\sae_dev2\sae_s1.01et2\sae\type.h
+1734522819 z:\sae_dev2\sae_s1.01et2\sae\type.h
 
-1734444553 source:z:\sae_dev2\sae_s1.01et2\sae\main.c
+1734523956 source:z:\sae_dev2\sae_s1.01et2\sae\main.c
 	<stdio.h>
 	<stdlib.h>
 	<string.h>
 	"fonctions.h"
 	"type.h"
 
-1734444553 z:\sae_dev2\sae_s1.01et2\sae\fonctions.h
+1734522819 z:\sae_dev2\sae_s1.01et2\sae\fonctions.h
 	"type.h"
-	<stdio.h>
 
