@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "type.h"
-#define MAX_CLIENTS 100;
+#define MAX_CLIENTS 4000;
 
 
 
@@ -32,21 +32,39 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
         while (ligne[index] != ',' && ligne[index] != '\n') {   //
             temp[i++] = ligne[index++];
         }
-
         temp[i] = '\0';
         strcpy(clients[client_index].nom, temp);
         index++;
         i = 0;
-        //Récupération du 3ème champ (Ville cp)
-        while (ligne[index] != ',' && ligne[index] != '\n') {   //
-            temp[i++] = ligne[index++];
+
+        if(ligne[index] == ','){  //Cas spécial :Si il y a ni ville ni code postal
+            strcpy(clients[client_index].ville, "");
+            strcpy(clients[client_index].cp, "");
+
         }
-        temp[i] = '\0';
-        strcpy(clients[client_index].ville_cp, temp);
+        else{
+            //Récupération du 3ème champ (Ville)
+            while (ligne[index] != ' ' && ligne[index] != '\n') {
+                temp[i++] = ligne[index++];
+
+                }
+            temp[i] = '\0';
+            strcpy(clients[client_index].ville, temp);
+            index++;
+            i = 0;
+            //Récupération du 4ème champ (code postal)
+            while (ligne[index] != ',' && ligne[index] != '\n') {   //
+                temp[i++] = ligne[index++];
+            }
+            temp[i] = '\0';
+            strcpy(clients[client_index].cp, temp);
+            i = 0;
+
+        }
+
         index++;
-        i = 0;
-        //Récupération du 4ème champ (telephone)
-        while (ligne[index] != ',' && ligne[index] != '\n') {   //
+        //Récupération du 5ème champ (telephone)
+        while (ligne[index] != ',' && ligne[index] != '\n') {
             temp[i++] = ligne[index++];
         }
         temp[i] = '\0';
@@ -54,7 +72,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
         index++;
         i = 0;
 
-        //recupération du 5ème champ (email)
+        //recupération du 6ème champ (email)
         while (ligne[index] != ',' && ligne[index] != '\n') {   //
             temp[i++] = ligne[index++];
         }
@@ -63,7 +81,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
         index++;
         i = 0;
 
-        //Récupération du 6ème champ (profession)
+        //Récupération du 7ème champ (profession)
         while (ligne[index] != ',' && ligne[index] != '\n') {   //
             temp[i++] = ligne[index++];
         }
@@ -71,7 +89,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
         strcpy(clients[client_index].profession, temp);
         index++;
         i = 0;
-        //Récupération du 7ème champ (date de naissance)
+        //Récupération du 8ème champ (date de naissance)
         while (ligne[index] != ',' && ligne[index] != '\n') {   //
             temp[i++] = ligne[index++];
         }
@@ -88,14 +106,22 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
 }
 
 
+void viderBuffer(){
+    int c = 0;
+    while (c != '\n' && c != EOF)
+    {
+        c = getchar();
+    }
+}
 
 void afficher_clients(Client *clients, int nb_clients) {
     for (int i = 0; i < nb_clients; i++) {
-        printf("\nClient %d:\nPrenom: %s\nNom: %s\nVille_cp: %s\nTelephone: %s\nEmail: %s\nMetier: %s\nDate Naisssance: %s\n",
+        printf("\nClient %d:\nPrenom: %s\nNom: %s\nVille: %s\nCode Postal: %s\nTelephone: %s\nEmail: %s\nMetier: %s\nDate Naisssance: %s\n",
             i + 1,
             clients[i].prenom,
             clients[i].nom,
-            clients[i].ville_cp,
+            clients[i].ville,
+            clients[i].cp,
             clients[i].telephone,
             clients[i].adresse_mel,
             clients[i].profession,
@@ -126,8 +152,11 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
     printf("Nom : ");
     scanf("%69s", clients[*nb_clients].nom);
 
-    printf("Ville et CP : ");
-    scanf(" %69[^\n]", clients[*nb_clients].ville_cp);
+    printf("Ville : ");
+    scanf(" %69[^\n]", clients[*nb_clients].ville);
+
+    printf("CP : ");
+    scanf(" %69[^\n]", clients[*nb_clients].cp);
 
     printf("Téléphone : ");
     scanf("%69s", clients[*nb_clients].telephone);
@@ -142,10 +171,11 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
     scanf("%69s", clients[*nb_clients].date_naissance);
 
      if (fic) {
-        fprintf(fic, "%s,%s,%s,%s,%s,%s,%s\n",
+        fprintf(fic, "%s,%s,%s %s,%s,%s,%s,%s\n",
                 clients[*nb_clients].prenom,
                 clients[*nb_clients].nom,
-                clients[*nb_clients].ville_cp,
+                clients[*nb_clients].ville,
+                clients[*nb_clients].cp,
                 clients[*nb_clients].telephone,
                 clients[*nb_clients].adresse_mel,
                 clients[*nb_clients].profession,
@@ -177,12 +207,12 @@ int recherche_textuelle(int n, int apparition[n], Client clients[], char num_tel
 
 
 
-int recherche_textuelle_FILTRE(int n, int apparition[n], Client clients[], char motif[]){
+int recherche_textuelle_FILTRE(int n, int apparition[n], Client clients[], char nom[], char prenom[], char metier[], char cp[]){
 
     int nb[n];
     int indice=0; //indice du tableau
     for(int i=0; i<n;i++){  //On parcourt les d'elements du tableau
-        if(est_correspondant(clients[i].prenom, motif) == 0){ //Si tous les caracteres du motif correspondent
+        if((est_correspondant_FILTRE(clients[i].nom, nom)) && (est_correspondant_FILTRE(clients[i].prenom, prenom)) && (est_correspondant_FILTRE(clients[i].profession, metier) && (est_correspondant_FILTRE(clients[i].cp, cp)))){ //Si tous les caracteres du motif correspondent
             apparition[indice] = i+1;  //On enregistre les lignes d'apparition dans un tableau
             indice++;
         }
@@ -230,9 +260,9 @@ int est_correspondant_FILTRE(char carac1[], char motif[]){
         }
 
         if(nb == long_motif){ //Si tous les caractères du motif correspondent
-            return 0;
+            return 1;
         }
-        return 1; //False
+        return 0; //False
 
 }
 

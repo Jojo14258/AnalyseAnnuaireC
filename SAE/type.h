@@ -4,7 +4,8 @@
 typedef struct {
 	char prenom[50];
 	char nom[50];
-	char ville_cp[50];
+	char ville[50];
+	char cp[15];
 	char telephone[15];
 	char adresse_mel[70];
 	char profession[50];

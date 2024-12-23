@@ -6,7 +6,7 @@
 #include "type.h"
 
 #define CHEMIN "annuaire_exemple.csv"
-#define MAX_CLIENTS 100
+#define MAX_CLIENTS 4000
 
 int main() {
 
@@ -35,7 +35,7 @@ int main() {
         printf("3. Modifier un client\n");
         printf("4. Supprimer un client\n");
         printf("5. Rechercher un client\n");
-        printf("6. Afficher les clients avec donnees manquantes\n");
+        printf("6. Rechercher un/des clients avec filtre\n");
         printf("7. Trier les clients par nom\n");
         printf("8. Sauvegarder et quitter\n");
         printf("Entrez votre choix: ");
@@ -76,7 +76,9 @@ int main() {
                 }
                // printf("Entrez le critère de recherche (nom, prénom, téléphone, mail): ");
                 //scanf("%s", critere);
+                viderBuffer();
                 printf("Saisissez le numero de telephone (obligatoire) : \n");
+
                 fgets(num_tel, 51, stdin);
                 while(num_tel[0] == '\n'){   //Si l'utilisateur n'a pas saisi de numéro de téléphone
                     printf("Vous devez saisir un num de tel : \n");
@@ -102,9 +104,35 @@ int main() {
                 }
                 break;
                 }
-            case 6:
-                //afficherClientsAvecDonneesManquantes(clients, nombreClients);
-                break;
+            case 6:{
+                char nom[50];
+                char prenom[50];
+                char metier[50];
+                char cp[15];
+                int ligne_apparition[MAX_CLIENTS];
+                for(int i=0; i<MAX_CLIENTS; i++){
+                    ligne_apparition[i] = '\0';
+                }
+                viderBuffer();
+                printf("Saisissez le nom (Optionnel - Faire 'Entree' pour ne rien saisir) : \n");
+                fgets(nom, 51, stdin);
+                retirer_RLigne(nom);
+                printf("Saisissez le prenom (Optionnel - Faire 'Entree' pour ne rien saisir) : \n");
+                fgets(prenom, 51, stdin);
+                retirer_RLigne(prenom);
+                printf("Saisissez la profession (Optionnel - Faire 'Entree' pour ne rien saisir) : \n");
+                fgets(metier, 51, stdin);
+                retirer_RLigne(metier);
+                printf("Saisissez le code postal (Optionnel - Faire 'Entree' pour ne rien saisir) : \n");
+                fgets(cp, 16, stdin);
+                retirer_RLigne(cp);
+                recherche_textuelle_FILTRE(MAX_CLIENTS, ligne_apparition, clients, nom, prenom, metier, cp); //retourne un tableau tab[MAX_CLIENTS] chaque element est une ligne
+                printf("Voici les lignes dans lesquelles apparait ce que vous cherchez\n\n");
+                for(int y=0; ligne_apparition[y] != '\0'; y++){
+                    printf("Ligne %d \n", ligne_apparition[y]);
+
+                }
+                }
 
             case 7:
                 //trierClientsParNom(clients, nombreClients);
