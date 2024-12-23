@@ -29,6 +29,7 @@ int main() {
 
     int choix;
     do {
+        printf("%s\n", clients[1].telephone);
         printf("\nMenu de Gestion de l'Annuaire\n");
         printf("1. Afficher l'annuaire\n");
         printf("2. Ajouter un client\n");

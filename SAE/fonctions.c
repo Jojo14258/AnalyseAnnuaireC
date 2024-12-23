@@ -40,7 +40,7 @@ int enregistrer_csv(FILE *fic, Client *clients, int max_clients) {
 
 void afficher_clients(Client *clients, int nb_clients) {
     for (int i = 0; i < nb_clients; i++) {
-        printf("\nClient %d:\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n",
+        printf("\nClient %d:\nPrenom: %s\nNom: %s\nVille_cp: %s\nTelephone: %s\nEmail: %s\nMetier: %s\nDate Naisssance: %s\n",
             i + 1,
             clients[i].prenom,
             clients[i].nom,
