@@ -29,7 +29,6 @@ int main() {
 
     int choix;
     do {
-        printf("%s\n", clients[1].telephone);
         printf("\nMenu de Gestion de l'Annuaire\n");
         printf("1. Afficher l'annuaire\n");
         printf("2. Ajouter un client\n");
@@ -45,6 +44,7 @@ int main() {
         switch (choix) {
             case 1: //étape 2 : afficher tous les clients
                 afficher_clients(clients, nb_clients);
+
                 break;
 
             case 2: //étape 3 : ajouter un client dans la structure + écrire sur le fichier csv

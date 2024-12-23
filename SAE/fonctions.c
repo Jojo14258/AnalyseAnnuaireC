@@ -2,40 +2,91 @@
 #include <stdlib.h>
 #include <string.h>
 #include "type.h"
-#define MAX_CLIENTS 100
+#define MAX_CLIENTS 100;
 
 
 
 
 
-int enregistrer_csv(FILE *fic, Client *clients, int max_clients) {
+int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
+    //Cette fonction ajoute par effet de bord les données de l'annuaire.csv à la structure client.
     char ligne[300];
-    int client_count = 0;
 
-    while (fgets(ligne, sizeof(ligne), fic) && client_count < max_clients) {
-        char *token;
-        token = strtok(ligne, ",");
+    int client_index = 0;
 
-        // Lire les champs et les stocker
-        if (token) strcpy(clients[client_count].prenom, token);
-        token = strtok(NULL, ",");
-        if (token) strcpy(clients[client_count].nom, token);
-        token = strtok(NULL, ",");
-        if (token) strcpy(clients[client_count].ville_cp, token);
-        token = strtok(NULL, ",");
-        if (token) strcpy(clients[client_count].telephone, token);
-        token = strtok(NULL, ",");
-        if (token) strcpy(clients[client_count].adresse_mel, token);
-        token = strtok(NULL, ",");
-        if (token) strcpy(clients[client_count].profession, token);
-        token = strtok(NULL, ",");
-        if (token) strcpy(clients[client_count].date_naissance, token);
+    while (fgets(ligne, sizeof(ligne), fic) && client_index < clients_maxi) {
+        int index = 0;
+        char temp[70];
 
-        client_count++;
+        // Recupération du premier champ (prenom)
+        int i = 0;
+        while (ligne[index] != ',' && ligne[index] != '\n') {
+            temp[i++] = ligne[index++];
+        }
+        temp[i] = '\0';
+        strcpy(clients[client_index].prenom, temp);
+        index++;
+        i = 0;
+
+         // Recupération du 2ème champ (nom)
+        while (ligne[index] != ',' && ligne[index] != '\n') {   //
+            temp[i++] = ligne[index++];
+        }
+
+        temp[i] = '\0';
+        strcpy(clients[client_index].nom, temp);
+        index++;
+        i = 0;
+        //Récupération du 3ème champ (Ville cp)
+        while (ligne[index] != ',' && ligne[index] != '\n') {   //
+            temp[i++] = ligne[index++];
+        }
+        temp[i] = '\0';
+        strcpy(clients[client_index].ville_cp, temp);
+        index++;
+        i = 0;
+        //Récupération du 4ème champ (telephone)
+        while (ligne[index] != ',' && ligne[index] != '\n') {   //
+            temp[i++] = ligne[index++];
+        }
+        temp[i] = '\0';
+        strcpy(clients[client_index].telephone, temp);
+        index++;
+        i = 0;
+
+        //recupération du 5ème champ (email)
+        while (ligne[index] != ',' && ligne[index] != '\n') {   //
+            temp[i++] = ligne[index++];
+        }
+        temp[i] = '\0';
+        strcpy(clients[client_index].adresse_mel, temp);
+        index++;
+        i = 0;
+
+        //Récupération du 6ème champ (profession)
+        while (ligne[index] != ',' && ligne[index] != '\n') {   //
+            temp[i++] = ligne[index++];
+        }
+        temp[i] = '\0';
+        strcpy(clients[client_index].profession, temp);
+        index++;
+        i = 0;
+        //Récupération du 7ème champ (date de naissance)
+        while (ligne[index] != ',' && ligne[index] != '\n') {   //
+            temp[i++] = ligne[index++];
+        }
+        temp[i] = '\0';
+        strcpy(clients[client_index].date_naissance, temp);
+        index++;
+        i = 0;
+        //printf("Prenom: %s\n", clients[client_index].prenom);
+        //printf("Nom: %s\n", clients[client_index].nom);
+
+
+        client_index++;
     }
-
-    return client_count; // Retourne le nombre de clients lus
 }
+
 
 
 void afficher_clients(Client *clients, int nb_clients) {
@@ -52,6 +103,7 @@ void afficher_clients(Client *clients, int nb_clients) {
         }
 
 }
+
 
 int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
     FILE * fic = fopen("annuaire_test.csv", "a");

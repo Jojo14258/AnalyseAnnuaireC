@@ -3,7 +3,7 @@
 
 #include "type.h"
 
-int enregistrer_csv (FILE *fic, Client *clients, int MAX_CLIENTS) ;
+int enregistrer_csv (FILE *fic, Client *clients, int MAX_CLIENTS);
 void afficher_clients(Client *clients, int nb_clients) ;
 int ajouter_client(Client *clients, int *nb_clients, int max_clients);
 void retirer_RLigne(char texte[]);
