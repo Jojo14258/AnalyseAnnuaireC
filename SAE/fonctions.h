@@ -6,11 +6,12 @@
 int enregistrer_csv (FILE *fic, Client *clients, int MAX_CLIENTS) ;
 void afficher_clients(Client *clients, int nb_clients) ;
 int ajouter_client(Client *clients, int *nb_clients, int max_clients);
-
-int recherche_textuelle(int n, int *apparition[n], Client clients[], char motif[]);
+void retirer_RLigne(char texte[]);
+int recherche_textuelle(int n, int apparition[n], Client clients[], char num_tel[], char nom[], char prenom[], char email[]);
+int recherche_textuelle_FILTRE(int n, int apparition[n], Client clients[], char motif[]);
 int taille(char motif[]);
 int est_correspondant(char carac1[], char carac2[]);
-
+int est_correspondant_FILTRE(char carac1[], char motif[]);
 
 #endif // FONCTIONS_H_INCLUDED
 

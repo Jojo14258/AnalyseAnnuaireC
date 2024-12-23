@@ -40,7 +40,7 @@ int enregistrer_csv(FILE *fic, Client *clients, int max_clients) {
 
 void afficher_clients(Client *clients, int nb_clients) {
     for (int i = 0; i < nb_clients; i++) {
-        printf("\nClient %d:\n%s %s, %s\n%s, %s\n%s, %s\n",
+        printf("\nClient %d:\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n",
             i + 1,
             clients[i].prenom,
             clients[i].nom,
@@ -112,9 +112,21 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
 
 
 
-int recherche_textuelle(int n, int apparition[n], Client clients[], char motif[]){
-    int longueur;
-    int long_motif = taille(motif);
+int recherche_textuelle(int n, int apparition[n], Client clients[], char num_tel[], char nom[], char prenom[], char email[]){
+    int indice=0; //indice du tableau
+    for(int i=0; i<n;i++){  //On parcourt les d'elements du tableau
+        if((est_correspondant(clients[i].telephone, num_tel) && (est_correspondant(clients[i].nom, nom)) && (est_correspondant(clients[i].prenom, prenom)) && (est_correspondant(clients[i].adresse_mel, email)))){ //Si tous les caracteres du motif correspondent
+            apparition[indice] = i+1;  //On enregistre les lignes d'apparition dans un tableau
+            indice++;
+        }
+    }
+    return 0;
+}
+
+
+
+int recherche_textuelle_FILTRE(int n, int apparition[n], Client clients[], char motif[]){
+
     int nb[n];
     int indice=0; //indice du tableau
     for(int i=0; i<n;i++){  //On parcourt les d'elements du tableau
@@ -126,8 +138,34 @@ int recherche_textuelle(int n, int apparition[n], Client clients[], char motif[]
     return 1;
 }
 
+void retirer_RLigne(char texte[]){
+    int longueur = strlen(texte);
+
+    if (longueur > 0 && texte[longueur - 1] == '\n') {    // Vérifier s'il y a un '\n' à la fin et le supprimer
+        texte[longueur - 1] = '\0'; // Remplacer le retour à la ligne par '\0'
+    }
+}
 
 int est_correspondant(char carac1[], char motif[]){
+        int y = 0;
+        int longueur = taille(carac1);
+        int long_motif = taille(motif);
+        if(long_motif == 0){  //Si le motif est vide
+            return 1;
+        }
+        else if(longueur != long_motif){  //Les motifs pas de même longueurs ne correspondent pas
+            return 0;
+        }
+        while(y < longueur){  //Tant que les caracteres des 2 chaines ne sont pas tous parcourus...
+            if(carac1[y] != motif[y]){  //Si un des caractères ne correspond pas..
+                return 0;
+            }
+            y++;
+        }
+        return 1;
+}
+
+int est_correspondant_FILTRE(char carac1[], char motif[]){
         int y = 0;
         int nb = 0;
         int longueur = taille(carac1);
@@ -145,6 +183,7 @@ int est_correspondant(char carac1[], char motif[]){
         return 1; //False
 
 }
+
 
 
 
