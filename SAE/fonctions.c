@@ -9,7 +9,17 @@
 
 
 int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
-    //Cette fonction ajoute par effet de bord les donn�es de l'annuaire.csv � la structure client.
+    //Cette fonction ajoute par effet de bord les données de l'annuaire.csv à la structure client.
+
+    /**
+    * @param[in,out] fic: pointeur vers un FILE
+    * @param[in,out] clients: tableau de structures Client
+    * @param[in] clients_maxi: int
+    * @pre fic est un fichier valide ouvert en lecture
+    * @pre clients est un tableau de structures Client contenant au moins clients_maxi éléments
+    * @post Remplit les champs de clients avec les données extraites du fichier fic
+    * jusqu'à clients_maxi ou la fin du fichier.
+    */
     char ligne[300];
 
     int client_index = 0;
@@ -18,7 +28,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
         int index = 0;
         char temp[70];
 
-        // Recup�ration du premier champ (prenom)
+        // Recupération du premier champ (prenom)
         int i = 0;
         while (ligne[index] != ',' && ligne[index] != '\n') {
             temp[i++] = ligne[index++];
@@ -28,7 +38,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
         index++;
         i = 0;
 
-         // Recup�ration du 2�me champ (nom)
+         // Recupération du 2ème champ (nom)
         while (ligne[index] != ',' && ligne[index] != '\n') {   //
             temp[i++] = ligne[index++];
         }
@@ -37,13 +47,13 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
         index++;
         i = 0;
 
-        if(ligne[index] == ','){  //Cas sp�cial :Si il y a ni ville ni code postal
+        if(ligne[index] == ','){  //Cas spécial :Si il y a ni ville ni code postal
             strcpy(clients[client_index].ville, "");
             strcpy(clients[client_index].cp, "");
 
         }
         else{
-            //R�cup�ration du 3�me champ (Ville)
+            //Récupération du 3ème champ (Ville)
             while (ligne[index] != ' ' && ligne[index] != '\n') {
                 temp[i++] = ligne[index++];
 
@@ -52,7 +62,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
             strcpy(clients[client_index].ville, temp);
             index++;
             i = 0;
-            //R�cup�ration du 4�me champ (code postal)
+            //Récupération du 4ème champ (code postal)
             while (ligne[index] != ',' && ligne[index] != '\n') {   //
                 temp[i++] = ligne[index++];
             }
@@ -63,7 +73,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
         }
 
         index++;
-        //R�cup�ration du 5�me champ (telephone)
+        //Récupération du 5ème champ (telephone)
         while (ligne[index] != ',' && ligne[index] != '\n') {
             temp[i++] = ligne[index++];
         }
@@ -72,7 +82,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
         index++;
         i = 0;
 
-        //recup�ration du 6�me champ (email)
+        //recupération du 6ème champ (email)
         while (ligne[index] != ',' && ligne[index] != '\n') {   //
             temp[i++] = ligne[index++];
         }
@@ -81,7 +91,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
         index++;
         i = 0;
 
-        //R�cup�ration du 7�me champ (profession)
+        //Récupération du 7ème champ (profession)
         while (ligne[index] != ',' && ligne[index] != '\n') {   //
             temp[i++] = ligne[index++];
         }
@@ -89,7 +99,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
         strcpy(clients[client_index].profession, temp);
         index++;
         i = 0;
-        //R�cup�ration du 8�me champ (date de naissance)
+        //Récupération du 8ème champ (date de naissance)
         while (ligne[index] != ',' && ligne[index] != '\n') {   //
             temp[i++] = ligne[index++];
         }
@@ -107,6 +117,9 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi){
 
 
 void viderBuffer(){
+    /**
+     * @post Vide le buffer d'entrée standard
+     */
     int c = 0;
     while (c != '\n' && c != EOF)
     {
@@ -115,6 +128,12 @@ void viderBuffer(){
 }
 
 void afficher_clients(Client *clients, int nb_clients) {
+    /**
+     * @param[in] clients: tableau de structures Client
+     * @param[in] nb_clients: int
+     * @pre nb_clients ≥ 0
+     * @post Affiche les informations des nb_clients premiers éléments du tableau clients
+     */
     for (int i = 0; i < nb_clients; i++) {
         printf("\nClient %d:\nPrenom: %s\nNom: %s\nVille: %s\nCode Postal: %s\nTelephone: %s\nEmail: %s\nMetier: %s\nDate Naisssance: %s\n",
             i + 1,
@@ -132,9 +151,18 @@ void afficher_clients(Client *clients, int nb_clients) {
 
 
 int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
+    /**
+     * @param[in,out] clients: tableau de structures Client
+     * @param[in,out] nb_clients: pointeur vers un int
+     * @param[in] max_clients: int
+     * @pre nb_clients < max_clients
+     * @post Ajoute un nouveau client dans clients et met à jour nb_clients
+     * @post Les données du nouveau client sont ajoutées dans le fichier "annuaire_test.csv"
+     * @return 1 si l'opération a réussi, 0 sinon
+     */
     FILE * fic = fopen("annuaire_test.csv", "a");
     if (fic == NULL) {
-        printf("�chec ouverture fichier.\n");
+        printf("Échec ouverture fichier.\n");
         exit(EXIT_FAILURE);
     }
 
@@ -146,7 +174,7 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
     printf("Ajout d'un nouveau client :\n");
 
     // Lecture des informations du nouveau client
-    printf("Pr�nom : ");
+    printf("Prénom : ");
     scanf("%69s", clients[*nb_clients].prenom);
 
     printf("Nom : ");
@@ -158,7 +186,7 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
     printf("CP : ");
     scanf(" %69[^\n]", clients[*nb_clients].cp);
 
-    printf("T�l�phone : ");
+    printf("Téléphone : ");
     scanf("%69s", clients[*nb_clients].telephone);
 
     printf("Adresse e-mail : ");
@@ -181,20 +209,32 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
                 clients[*nb_clients].profession,
                 clients[*nb_clients].date_naissance);
     } else {
-        printf("Erreur : impossible d'�crire dans le fichier.\n");
+        printf("Erreur : impossible d'écrire dans le fichier.\n");
         return 0;
     }
 
-    // Incr�menter le compteur de clients
+    // Incrémenter le compteur de clients
     (*nb_clients)++;
 
-    printf("Client ajout� avec succ�s.\n");
+    printf("Client ajouté avec succès.\n");
     return 1;
 }
 
 
 
 int recherche_textuelle(int n, int apparition[n], Client clients[], char num_tel[], char nom[], char prenom[], char email[]){
+    /**
+     * @param[in] n: int
+     * @param[out] apparition: tableau d'entiers
+     * @param[in] clients: tableau de structures Client
+     * @param[in] num_tel: chaîne de caractères
+     * @param[in] nom: chaîne de caractères
+     * @param[in] prenom: chaîne de caractères
+     * @param[in] email: chaîne de caractères
+     * @pre n > 0
+     * @post Remplit apparition avec les indices des clients correspondant aux critères de recherche
+     * @return 0
+     */
     int indice=0; //indice du tableau
     for(int i=0; i<n;i++){  //On parcourt les d'elements du tableau
         if((est_correspondant(clients[i].telephone, num_tel) && (est_correspondant(clients[i].nom, nom)) && (est_correspondant(clients[i].prenom, prenom)) && (est_correspondant(clients[i].adresse_mel, email)))){ //Si tous les caracteres du motif correspondent
@@ -208,7 +248,18 @@ int recherche_textuelle(int n, int apparition[n], Client clients[], char num_tel
 
 
 int recherche_textuelle_FILTRE(int n, int apparition[n], Client clients[], char nom[], char prenom[], char metier[], char cp[]){
-
+    /**
+     * @param[in] n: int
+     * @param[out] apparition: tableau d'entiers
+     * @param[in] clients: tableau de structures Client
+     * @param[in] nom: chaîne de caractères
+     * @param[in] prenom: chaîne de caractères
+     * @param[in] metier: chaîne de caractères
+     * @param[in] cp: chaîne de caractères
+     * @pre n > 0
+     * @post Remplit apparition avec les indices des clients correspondant aux critères de recherche filtrés
+     * @return 1
+     */
     int nb[n];
     int indice=0; //indice du tableau
     for(int i=0; i<n;i++){  //On parcourt les d'elements du tableau
@@ -221,25 +272,37 @@ int recherche_textuelle_FILTRE(int n, int apparition[n], Client clients[], char 
 }
 
 void retirer_RLigne(char texte[]){
+    /**
+     * @param[in,out] texte: chaîne de caractères
+     * @pre texte est une chaîne de caractères valide
+     * @post Supprime le caractère '\n' final de texte s'il existe
+     */
     int longueur = strlen(texte);
 
-    if (longueur > 0 && texte[longueur - 1] == '\n') {    // V�rifier s'il y a un '\n' � la fin et le supprimer
-        texte[longueur - 1] = '\0'; // Remplacer le retour � la ligne par '\0'
+    if (longueur > 0 && texte[longueur - 1] == '\n') {    // Vérifier s'il y a un '\n' à la fin et le supprimer
+        texte[longueur - 1] = '\0'; // Remplacer le retour à la ligne par '\0'
     }
 }
 
 int est_correspondant(char carac1[], char motif[]){
+    /**
+     * @param[in] carac1: chaîne de caractères
+     * @param[in] motif: chaîne de caractères
+     * @pre carac1 et motif sont des chaînes de caractères valides
+     * @post Renvoie 1 si carac1 et motif correspondent exactement, 0 sinon
+     * @return 1 ou 0
+     */
         int y = 0;
         int longueur = taille(carac1);
         int long_motif = taille(motif);
         if(long_motif == 0){  //Si le motif est vide
             return 1;
         }
-        else if(longueur != long_motif){  //Les motifs pas de m�me longueurs ne correspondent pas
+        else if(longueur != long_motif){  //Les motifs pas de même longueurs ne correspondent pas
             return 0;
         }
         while(y < longueur){  //Tant que les caracteres des 2 chaines ne sont pas tous parcourus...
-            if(carac1[y] != motif[y]){  //Si un des caract�res ne correspond pas..
+            if(carac1[y] != motif[y]){  //Si un des caractères ne correspond pas..
                 return 0;
             }
             y++;
@@ -248,6 +311,13 @@ int est_correspondant(char carac1[], char motif[]){
 }
 
 int est_correspondant_FILTRE(char carac1[], char motif[]){
+    /**
+    * @param[in] carac1: chaîne de caractères
+    * @param[in] motif: chaîne de caractères
+    * @pre carac1 et motif sont des chaînes de caractères valides
+    * @post Renvoie 1 si motif correspond partiellement à carac1, 0 sinon
+    * @return 1 ou 0
+    */
         int y = 0;
         int nb = 0;
         int longueur = taille(carac1);
@@ -259,7 +329,7 @@ int est_correspondant_FILTRE(char carac1[], char motif[]){
             y++;
         }
 
-        if(nb == long_motif){ //Si tous les caract�res du motif correspondent
+        if(nb == long_motif){ //Si tous les caractères du motif correspondent
             return 1;
         }
         return 0; //False
@@ -270,6 +340,12 @@ int est_correspondant_FILTRE(char carac1[], char motif[]){
 
 
 int taille(char motif[]){
+    /**
+    * @param[in] motif: chaîne de caractères
+    * @pre motif est une chaîne de caractères valide
+    * @post Renvoie la longueur de motif
+    * @return int
+    */
     int i = 0;
     while(motif[i] != '\0'){
         i++;
