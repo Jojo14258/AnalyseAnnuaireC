@@ -3,7 +3,9 @@
 
 #include "type.h"
 
-int enregistrer_csv (FILE *fic, Client *clients, int MAX_CLIENTS);
+int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_execution[]);
+int calculer_age(char date_aujourdhui[], char date_nais[]);
+void demander_date(char *date);
 void afficher_clients(Client *clients, int nb_clients) ;
 int ajouter_client(Client *clients, int *nb_clients, int max_clients);
 void retirer_RLigne(char texte[]);

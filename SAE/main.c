@@ -8,9 +8,9 @@
 #define CHEMIN "annuaire_exemple.csv"
 #define MAX_CLIENTS 4000
 
-int main() {
 
-    Client client[10];  //Nombre de client dans le tableau de structure, ici 10
+int main() {
+    char date_ouverture[11] = "00/00/0000";
 
     // Ouvrir le fichier CSV
     FILE * fic = fopen(CHEMIN, "r");
@@ -19,14 +19,12 @@ int main() {
         exit(EXIT_FAILURE);
     }
 
-
+    demander_date(date_ouverture);
     //étape 1 : enregister les clients existants dans le fichier csv > tableau de structure client
 
     Client clients[MAX_CLIENTS];
-    int nb_clients = enregistrer_csv(fic, clients, MAX_CLIENTS);
+    int nb_clients = enregistrer_csv(fic, clients, MAX_CLIENTS, date_ouverture);
     printf("\nNombre de clients lus : %d\n", nb_clients);
-
-
     int choix;
     do {
         printf("\nMenu de Gestion de l'Annuaire\n");
