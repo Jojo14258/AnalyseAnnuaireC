@@ -11,7 +11,7 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients);
 void retirer_RLigne(char texte[]);
 void viderBuffer();
 int recherche_textuelle(int n, int apparition[n], Client clients[], char num_tel[], char nom[], char prenom[], char email[]);
-int recherche_textuelle_FILTRE(int n, int apparition[n], Client clients[], char nom[], char prenom[], char metier[], char cp[]);
+int recherche_textuelle_FILTRE(int n, int apparition[n], Client clients[], char nom[], char prenom[], char metier[], char cp[], char age[]);
 int taille(char motif[]);
 int est_correspondant(char carac1[], char carac2[]);
 int est_correspondant_FILTRE(char carac1[], char motif[]);

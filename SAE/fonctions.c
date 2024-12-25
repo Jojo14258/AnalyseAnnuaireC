@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "type.h"
-#define MAX_CLIENTS 5000;
+#define MAX_CLIENTS 5001;
 
 
 
@@ -107,18 +107,19 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_exe
     * @param[in] date_execution: chaîne de caractères
     * @pre fic est un fichier valide ouvert en lecture
     * @pre clients est un tableau de structures Client contenant au moins clients_maxi éléments
-    * @pre date_execution est une chaîne de caractères représentant une date valide au format jj/mm/aaaa
-    * @post Remplit les champs de clients avec les données extraites du fichier fic jusqu'à clients_maxi ou la fin du fichier
-    * @post Calcule et attribue l'âge des clients en utilisant date_execution et leur date de naissance
-    * Réalisé par Jordan
+    * @pre date_execution est une chaîne valide représentant une date au format "JJ/MM/AAAA"
+    * @post Alloue dynamiquement de la mémoire pour les champs des clients (prénom, nom, ville, etc.) et remplit les champs avec les données extraites du fichier fic
+    * @post Calcule et attribue l'âge des clients en utilisant date_execution et leur date de naissance, si renseignée
+    * @post Initialise l'âge à "NA" (non disponible) si la date de naissance n'est pas renseignée
+    * @return int, représentant le nombre de clients ajoutés dans la structure
+    * Fonction réalisé par Jordan
     */
     //Cette fonction ajoute par effet de bord les données de l'annuaire.csv à la structure client.
-
     char ligne[300];
 
     int client_index = 0;
 
-    while (fgets(ligne, sizeof(ligne), fic) && client_index <= clients_maxi) {
+    while (fgets(ligne, sizeof(ligne), fic) && client_index < clients_maxi) {
         int index = 0;
         char temp[70];
 
@@ -128,6 +129,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_exe
             temp[i++] = ligne[index++];
         }
         temp[i] = '\0';
+        clients[client_index].prenom = calloc(strlen(temp) + 1, sizeof(char)); //Taille du tableau dynamique
         strcpy(clients[client_index].prenom, temp);
         index++;
         i = 0;
@@ -137,22 +139,25 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_exe
             temp[i++] = ligne[index++];
         }
         temp[i] = '\0';
+        clients[client_index].nom = calloc(strlen(temp) + 1, sizeof(char));
         strcpy(clients[client_index].nom, temp);
         index++;
         i = 0;
 
         if(ligne[index] == ','){  //Cas spécial :Si il y a ni ville ni code postal
+            clients[client_index].ville = calloc(1, sizeof(char));
+            clients[client_index].cp = calloc(1, sizeof(char));
             strcpy(clients[client_index].ville, "");
             strcpy(clients[client_index].cp, "");
 
         }
         else{
             //Récupération du 3ème champ (Ville)
-            while (ligne[index] != ' ' && ligne[index] != '\n') {
+            while((ligne[index] != ' ') || ((ligne[index+1] > 'A') && (ligne[index+1] < 'Z'))) { //Cas spécial : recupérer les villes à plusieurs mots (ex : ST Etienne)
                 temp[i++] = ligne[index++];
-
                 }
             temp[i] = '\0';
+            clients[client_index].ville = calloc(strlen(temp) + 1, sizeof(char));
             strcpy(clients[client_index].ville, temp);
             index++;
             i = 0;
@@ -161,6 +166,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_exe
                 temp[i++] = ligne[index++];
             }
             temp[i] = '\0';
+            clients[client_index].cp = calloc(strlen(temp) + 1, sizeof(char));
             strcpy(clients[client_index].cp, temp);
             i = 0;
 
@@ -172,6 +178,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_exe
             temp[i++] = ligne[index++];
         }
         temp[i] = '\0';
+        clients[client_index].telephone = calloc(strlen(temp) + 1, sizeof(char));
         strcpy(clients[client_index].telephone, temp);
         index++;
         i = 0;
@@ -181,6 +188,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_exe
             temp[i++] = ligne[index++];
         }
         temp[i] = '\0';
+        clients[client_index].adresse_mel = calloc(strlen(temp) + 1, sizeof(char));
         strcpy(clients[client_index].adresse_mel, temp);
         index++;
         i = 0;
@@ -190,6 +198,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_exe
             temp[i++] = ligne[index++];
         }
         temp[i] = '\0';
+        clients[client_index].profession = calloc(strlen(temp) + 1, sizeof(char));
         strcpy(clients[client_index].profession, temp);
         index++;
         i = 0;
@@ -201,15 +210,17 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_exe
         strcpy(clients[client_index].date_naissance, temp);
         index++;
         i = 0;
-        clients[client_index].age = -1;
+        strcpy(clients[client_index].age, "NA\0");
         if(clients[client_index].date_naissance[0] != '\0'){ //Calcul de l'âge si la date de naissance est renseignée
-            clients[client_index].age = calculer_age(date_execution, clients[client_index].date_naissance);
+            int age = calculer_age(date_execution, clients[client_index].date_naissance);
+            snprintf(clients[client_index].age, 4, "%d", age); // Conversion de l'âge en chaine de caractere
         }
 
         client_index++;
     }
     return client_index;
 }
+
 
 
 void demander_date(char *date){
@@ -255,7 +266,7 @@ void afficher_clients(Client *clients, int nb_clients) {
      * Realisé par Jordan et Leia
      */
     for (int i = 0; i < nb_clients; i++) {
-        printf("\nClient %d:\nPrenom: %s\nNom: %s\nVille: %s\nCode Postal: %s\nTelephone: %s\nEmail: %s\nMetier: %s\nDate Naisssance: %s (%d ans)\n",
+        printf("\nClient %d:\nPrenom: %s\nNom: %s\nVille: %s\nCode Postal: %s\nTelephone: %s\nEmail: %s\nMetier: %s\nDate Naisssance: %s (%s ans)\n",
             i + 1,
             clients[i].prenom,
             clients[i].nom,
@@ -370,7 +381,7 @@ int recherche_textuelle(int n, int apparition[n], Client clients[], char num_tel
 
 
 
-int recherche_textuelle_FILTRE(int n, int apparition[n], Client clients[], char nom[], char prenom[], char metier[], char cp[]){
+int recherche_textuelle_FILTRE(int n, int apparition[n], Client clients[], char nom[], char prenom[], char metier[], char cp[], char age[]){
     /**
      * @param[in] n: int
      * @param[out] apparition: tableau d'entiers
@@ -386,7 +397,7 @@ int recherche_textuelle_FILTRE(int n, int apparition[n], Client clients[], char 
      */
     int indice=0; //indice du tableau
     for(int i=0; i<n;i++){  //On parcourt les d'elements du tableau
-        if((est_correspondant_FILTRE(clients[i].nom, nom)) && (est_correspondant_FILTRE(clients[i].prenom, prenom)) && (est_correspondant_FILTRE(clients[i].profession, metier) && (est_correspondant_FILTRE(clients[i].cp, cp)))){ //Si tous les caracteres du motif correspondent
+        if((est_correspondant_FILTRE(clients[i].nom, nom)) && (est_correspondant_FILTRE(clients[i].prenom, prenom)) && (est_correspondant_FILTRE(clients[i].profession, metier)) && (est_correspondant_FILTRE(clients[i].cp, cp)) && (est_correspondant_FILTRE(clients[i].age, age))){ //Si tous les caracteres du motif correspondent
             apparition[indice] = i+1;  //On enregistre les lignes d'apparition dans un tableau
             indice++;
         }

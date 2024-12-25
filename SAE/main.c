@@ -6,7 +6,7 @@
 #include "type.h"
 
 #define CHEMIN "annuaire_exemple.csv"
-#define MAX_CLIENTS 5000
+#define MAX_CLIENTS 5001
 
 
 int main() {
@@ -107,6 +107,7 @@ int main() {
                 char prenom[50];
                 char metier[50];
                 char cp[15];
+                char age[6];
                 int ligne_apparition[MAX_CLIENTS];
                 for(int i=0; i<MAX_CLIENTS; i++){
                     ligne_apparition[i] = '\0';
@@ -124,7 +125,10 @@ int main() {
                 printf("Saisissez le code postal (Optionnel - Faire 'Entree' pour ne rien saisir) : \n");
                 fgets(cp, 16, stdin);
                 retirer_RLigne(cp);
-                recherche_textuelle_FILTRE(MAX_CLIENTS, ligne_apparition, clients, nom, prenom, metier, cp); //retourne un tableau tab[MAX_CLIENTS] chaque element est une ligne
+                printf("Saisissez l'age (Optionnel - Faire 'Entree' pour ne rien saisir) : \n");
+                fgets(age, 16, stdin);
+                retirer_RLigne(age);
+                recherche_textuelle_FILTRE(MAX_CLIENTS, ligne_apparition, clients, nom, prenom, metier, cp, age); //retourne un tableau tab[MAX_CLIENTS] chaque element est une ligne
                 printf("Voici les lignes dans lesquelles apparait ce que vous cherchez\n\n");
                 for(int y=0; ligne_apparition[y] != '\0'; y++){
                     printf("Ligne %d \n", ligne_apparition[y]);
@@ -145,10 +149,6 @@ int main() {
                 printf("Choix invalide. Veuillez réessayer.\n");
         }
     } while (choix != 8);
-
-
-
-
 
     fclose(fic);
     return 0;

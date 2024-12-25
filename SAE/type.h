@@ -2,15 +2,15 @@
 #define TYPE_H_INCLUDED
 
 typedef struct {
-	char prenom[50];
-	char nom[50];
-	char ville[50];
-	char cp[15];
-	char telephone[15];
-	char adresse_mel[70];
-	char profession[50];
+	char *prenom;
+	char *nom;
+	char *ville;
+	char *cp;
+	char *telephone;
+	char *adresse_mel;
+	char *profession;
 	char date_naissance[11];
-	int age;
+	char age[4];
 } Client;
 
 #endif // TYPE_H_INCLUDED
