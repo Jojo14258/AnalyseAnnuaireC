@@ -6,7 +6,7 @@
 #include "type.h"
 
 #define CHEMIN "annuaire_exemple.csv"
-#define MAX_CLIENTS 4000
+#define MAX_CLIENTS 5000
 
 
 int main() {

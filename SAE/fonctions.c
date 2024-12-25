@@ -2,11 +2,102 @@
 #include <stdlib.h>
 #include <string.h>
 #include "type.h"
-#define MAX_CLIENTS 4000;
+#define MAX_CLIENTS 4999;
 
 
 
 
+int taille(char motif[]){
+    /**
+    * @param[in] motif: chaîne de caractères
+    * @pre motif est une chaîne de caractères valide
+    * @post Renvoie la longueur de motif
+    * @return int
+    */
+    int i = 0;
+    while(motif[i] != '\0'){
+        i++;
+    }
+    return i;
+}
+int calculer_age(char date_aujourdhui[], char date_nais[]){
+    /**
+    * @param[in] date_aujourdhui: chaîne de caractères
+    * @param[in] date_nais: chaîne de caractères
+    * @pre date_aujourdhui est une chaîne valide représentant une date au format "JJ/MM/AAAA"
+    * @pre date_nais est une chaîne valide représentant une date au format "JJ/MM/AAAA"
+    * @post Calcule l'âge en années à partir de la date de naissance (date_nais) et de la date actuelle (date_aujourdhui)
+    * @post Si l'anniversaire n'est pas encore passé dans l'année courante, l'âge est réduit de 1
+    * @return int, représentant l'âge calculé
+    * Réalisé par Jordan
+    */
+    int jour_aujourdhui, mois_aujourdhui, annee_aujourdhui;
+    int jour_nais, mois_nais, annee_nais;
+
+    // Extraction des dates
+    sscanf(date_aujourdhui, "%d/%d/%d", &jour_aujourdhui, &mois_aujourdhui, &annee_aujourdhui);
+    sscanf(date_nais, "%d/%d/%d", &jour_nais, &mois_nais, &annee_nais);
+    int age = annee_aujourdhui - annee_nais;
+    // cas ou l'anniv n'est pas encore passé
+    if (mois_aujourdhui < mois_nais || (mois_aujourdhui == mois_nais && jour_aujourdhui < jour_nais)) {
+        age--;  // Réduire l'âge de 1 an
+    }
+
+    return age;
+
+}
+
+int est_correspondant(char carac1[], char motif[]){
+    /**
+     * @param[in] carac1: chaîne de caractères
+     * @param[in] motif: chaîne de caractères
+     * @pre carac1 et motif sont des chaînes de caractères valides
+     * @post Renvoie 1 si carac1 et motif correspondent exactement, 0 sinon
+     * @return 1 ou 0
+     */
+        int y = 0;
+        int longueur = taille(carac1);
+        int long_motif = taille(motif);
+        if(long_motif == 0){  //Si le motif est vide
+            return 1;
+        }
+        else if(longueur != long_motif){  //Les motifs pas de même longueurs ne correspondent pas
+            return 0;
+        }
+        while(y < longueur){  //Tant que les caracteres des 2 chaines ne sont pas tous parcourus...
+            if(carac1[y] != motif[y]){  //Si un des caractères ne correspond pas..
+                return 0;
+            }
+            y++;
+        }
+        return 1;
+}
+
+int est_correspondant_FILTRE(char carac1[], char motif[]){
+    /**
+    * @param[in] carac1: chaîne de caractères
+    * @param[in] motif: chaîne de caractères
+    * @pre carac1 et motif sont des chaînes de caractères valides
+    * @post Renvoie 1 si motif correspond partiellement à carac1, 0 sinon
+    * @return 1 ou 0
+    */
+        int y = 0;
+        int nb = 0;
+        int longueur = taille(carac1);
+        int long_motif = taille(motif);
+        while((y < longueur) && (y < long_motif)){  //Tant que les caracteres des 2 chaines ne sont pas tous parcourus...
+            if(carac1[y] == motif[y]){
+                nb += 1;
+            }
+            y++;
+        }
+
+        if(nb == long_motif){ //Si tous les caractères du motif correspondent
+            return 1;
+        }
+        return 0; //False
+
+}
 
 int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_execution[]){
     /**
@@ -27,7 +118,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_exe
 
     int client_index = 0;
 
-    while (fgets(ligne, sizeof(ligne), fic) && client_index < clients_maxi) {
+    while (fgets(ligne, sizeof(ligne), fic) && client_index <= clients_maxi) {
         int index = 0;
         char temp[70];
 
@@ -117,6 +208,7 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_exe
 
         client_index++;
     }
+    return client_index;
 }
 
 
@@ -140,32 +232,7 @@ void demander_date(char *date){
     }
 }
 
-int calculer_age(char date_aujourdhui[], char date_nais[]){
-    /**
-    * @param[in] date_aujourdhui: chaîne de caractères
-    * @param[in] date_nais: chaîne de caractères
-    * @pre date_aujourdhui est une chaîne valide représentant une date au format "JJ/MM/AAAA"
-    * @pre date_nais est une chaîne valide représentant une date au format "JJ/MM/AAAA"
-    * @post Calcule l'âge en années à partir de la date de naissance (date_nais) et de la date actuelle (date_aujourdhui)
-    * @post Si l'anniversaire n'est pas encore passé dans l'année courante, l'âge est réduit de 1
-    * @return int, représentant l'âge calculé
-    * Réalisé par Jordan
-    */
-    int jour_aujourdhui, mois_aujourdhui, annee_aujourdhui;
-    int jour_nais, mois_nais, annee_nais;
 
-    // Extraction des dates
-    sscanf(date_aujourdhui, "%d/%d/%d", &jour_aujourdhui, &mois_aujourdhui, &annee_aujourdhui);
-    sscanf(date_nais, "%d/%d/%d", &jour_nais, &mois_nais, &annee_nais);
-    int age = annee_aujourdhui - annee_nais;
-    // cas ou l'anniv n'est pas encore passé
-    if (mois_aujourdhui < mois_nais || (mois_aujourdhui == mois_nais && jour_aujourdhui < jour_nais)) {
-        age--;  // Réduire l'âge de 1 an
-    }
-
-    return age;
-
-}
 
 void viderBuffer(){
     /**
@@ -341,73 +408,11 @@ void retirer_RLigne(char texte[]){
     }
 }
 
-int est_correspondant(char carac1[], char motif[]){
-    /**
-     * @param[in] carac1: chaîne de caractères
-     * @param[in] motif: chaîne de caractères
-     * @pre carac1 et motif sont des chaînes de caractères valides
-     * @post Renvoie 1 si carac1 et motif correspondent exactement, 0 sinon
-     * @return 1 ou 0
-     */
-        int y = 0;
-        int longueur = taille(carac1);
-        int long_motif = taille(motif);
-        if(long_motif == 0){  //Si le motif est vide
-            return 1;
-        }
-        else if(longueur != long_motif){  //Les motifs pas de même longueurs ne correspondent pas
-            return 0;
-        }
-        while(y < longueur){  //Tant que les caracteres des 2 chaines ne sont pas tous parcourus...
-            if(carac1[y] != motif[y]){  //Si un des caractères ne correspond pas..
-                return 0;
-            }
-            y++;
-        }
-        return 1;
-}
-
-int est_correspondant_FILTRE(char carac1[], char motif[]){
-    /**
-    * @param[in] carac1: chaîne de caractères
-    * @param[in] motif: chaîne de caractères
-    * @pre carac1 et motif sont des chaînes de caractères valides
-    * @post Renvoie 1 si motif correspond partiellement à carac1, 0 sinon
-    * @return 1 ou 0
-    */
-        int y = 0;
-        int nb = 0;
-        int longueur = taille(carac1);
-        int long_motif = taille(motif);
-        while((y < longueur) && (y < long_motif)){  //Tant que les caracteres des 2 chaines ne sont pas tous parcourus...
-            if(carac1[y] == motif[y]){
-                nb += 1;
-            }
-            y++;
-        }
-
-        if(nb == long_motif){ //Si tous les caractères du motif correspondent
-            return 1;
-        }
-        return 0; //False
-
-}
 
 
 
 
-int taille(char motif[]){
-    /**
-    * @param[in] motif: chaîne de caractères
-    * @pre motif est une chaîne de caractères valide
-    * @post Renvoie la longueur de motif
-    * @return int
-    */
-    int i = 0;
-    while(motif[i] != '\0'){
-        i++;
-    }
-    return i;
-}
+
+
 
 
