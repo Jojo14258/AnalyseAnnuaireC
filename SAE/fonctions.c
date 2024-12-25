@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "type.h"
-#define MAX_CLIENTS 4999;
+#define MAX_CLIENTS 5000;
 
 
 
