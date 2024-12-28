@@ -2,10 +2,37 @@
 #include <stdlib.h>
 #include <string.h>
 #include "type.h"
-#define MAX_CLIENTS 5001;
 
 
 
+int compterLignesCSV(FILE *fichier) {
+    /**
+     * @param[in] fichier: pointeur vers un FILE
+     * @pre fichier est un fichier valide ouvert en lecture
+     * @post Calcule et renvoie le nombre de lignes (y compris la dernière ligne si elle ne se termine pas par un saut de ligne) dans le fichier
+     * @return int, représentant le nombre total de lignes dans le fichier
+     * Réalisé par Jordan
+     */
+    int compteurLignes = 0;
+    char caractere;
+    int derniereLigneNonVide = 0;
+
+    while ((caractere = fgetc(fichier)) != EOF) {
+        if (caractere == '\n') {
+            compteurLignes++;
+            derniereLigneNonVide = 0; // On a vu un saut de ligne
+        } else {
+            derniereLigneNonVide = 1; // On a vu un caractère non vide
+        }
+    }
+
+    // Si le fichier ne se termine pas par un saut de ligne, compter la dernière ligne
+    if (derniereLigneNonVide) {
+        compteurLignes++;
+    }
+
+    return compteurLignes;
+}
 
 int taille(char motif[]){
     /**
@@ -13,6 +40,7 @@ int taille(char motif[]){
     * @pre motif est une chaîne de caractères valide
     * @post Renvoie la longueur de motif
     * @return int
+    * Réalisé par Jordan
     */
     int i = 0;
     while(motif[i] != '\0'){
@@ -54,6 +82,7 @@ int est_correspondant(char carac1[], char motif[]){
      * @pre carac1 et motif sont des chaînes de caractères valides
      * @post Renvoie 1 si carac1 et motif correspondent exactement, 0 sinon
      * @return 1 ou 0
+     * Réalisé par Jordan
      */
         int y = 0;
         int longueur = taille(carac1);
@@ -80,6 +109,7 @@ int est_correspondant_FILTRE(char carac1[], char motif[]){
     * @pre carac1 et motif sont des chaînes de caractères valides
     * @post Renvoie 1 si motif correspond partiellement à carac1, 0 sinon
     * @return 1 ou 0
+    * Réalisé par Jordan
     */
         int y = 0;
         int nb = 0;
@@ -99,26 +129,25 @@ int est_correspondant_FILTRE(char carac1[], char motif[]){
 
 }
 
-int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_execution[]){
+void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_execution[]){
     /**
-    * @param[in] fic: pointeur vers un FILE
-    * @param[in,out] clients: tableau de structures Client
-    * @param[in] clients_maxi: int
-    * @param[in] date_execution: chaîne de caractères
-    * @pre fic est un fichier valide ouvert en lecture
-    * @pre clients est un tableau de structures Client contenant au moins clients_maxi éléments
-    * @pre date_execution est une chaîne valide représentant une date au format "JJ/MM/AAAA"
-    * @post Alloue dynamiquement de la mémoire pour les champs des clients (prénom, nom, ville, etc.) et remplit les champs avec les données extraites du fichier fic
-    * @post Calcule et attribue l'âge des clients en utilisant date_execution et leur date de naissance, si renseignée
-    * @post Initialise l'âge à "NA" (non disponible) si la date de naissance n'est pas renseignée
-    * @return int, représentant le nombre de clients ajoutés dans la structure
-    * Fonction réalisé par Jordan
-    */
+     * @param[in,out] fic: pointeur vers un fichier ouvert en mode lecture
+     * @param[in,out] clients: tableau de structures Client
+     * @param[in] clients_maxi: int, nombre maximal de clients pouvant être stockés
+     * @param[in] date_execution: chaîne de caractères représentant une date
+     * @pre fic est un fichier ouvert contenant des données CSV avec des colonnes
+     *      prénom, nom, ville, code postal, téléphone, adresse email, profession,
+     *      et date de naissance ; clients est un tableau initialisé avec
+     *      une capacité suffisante ; clients_maxi > 0.
+     * @post Met à jour le tableau clients avec les données du fichier fic.
+     *       Calcule et ajoute l'âge basé sur la date de naissance et la date d'exécution
+     *       pour chaque client.
+     * Réalisé par Jordan
+     */
     //Cette fonction ajoute par effet de bord les données de l'annuaire.csv à la structure client.
     char ligne[300];
 
     int client_index = 0;
-
     while (fgets(ligne, sizeof(ligne), fic) && client_index < clients_maxi) {
         int index = 0;
         char temp[70];
@@ -218,7 +247,6 @@ int enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_exe
 
         client_index++;
     }
-    return client_index;
 }
 
 
@@ -248,7 +276,7 @@ void demander_date(char *date){
 void viderBuffer(){
     /**
      * @post Vide le buffer d'entrée standard
-     Realisé par Jordan
+     * Realisé par Jordan
      */
     int c = 0;
     while (c != '\n' && c != EOF)
@@ -257,29 +285,31 @@ void viderBuffer(){
     }
 }
 
-void afficher_clients(Client *clients, int nb_clients) {
+void afficher_client(Client *clients, int ligne){
     /**
-     * @param[in] clients: tableau de structures Client
-     * @param[in] nb_clients: int
-     * @pre nb_clients ≥ 0
-     * @post Affiche les informations des nb_clients premiers éléments du tableau clients
-     * Realisé par Jordan et Leia
-     */
-    for (int i = 0; i < nb_clients; i++) {
-        printf("\nClient %d:\nPrenom: %s\nNom: %s\nVille: %s\nCode Postal: %s\nTelephone: %s\nEmail: %s\nMetier: %s\nDate Naisssance: %s (%s ans)\n",
-            i + 1,
-            clients[i].prenom,
-            clients[i].nom,
-            clients[i].ville,
-            clients[i].cp,
-            clients[i].telephone,
-            clients[i].adresse_mel,
-            clients[i].profession,
-            clients[i].date_naissance,
-            clients[i].age);
-        }
-
+    * @param[in] clients: tableau de structures Client
+    * @param[in] ligne: int, numéro de la ligne du client à afficher (1-indexé)
+    * @pre clients est un tableau contenant des structures Client initialisées.
+    *      1 ≤ ligne ≤ nombre total de clients dans le tableau.
+    * @post Affiche les informations du client spécifié par le paramètre ligne
+    *       dans la console, y compris prénom, nom, ville, code postal,
+    *       téléphone, email, profession, date de naissance, et âge.
+    * Realisé par Jordan et Leia
+    */
+    printf("\nClient %d:\nPrenom: %s\nNom: %s\nVille: %s\nCode Postal: %s\nTelephone: %s\nEmail: %s\nMetier: %s\nDate Naisssance: %s (%s ans)\n",
+    ligne,
+    clients[ligne-1].prenom,
+    clients[ligne-1].nom,
+    clients[ligne-1].ville,
+    clients[ligne-1].cp,
+    clients[ligne-1].telephone,
+    clients[ligne-1].adresse_mel,
+    clients[ligne-1].profession,
+    clients[ligne-1].date_naissance,
+    clients[ligne-1].age);
 }
+
+
 
 
 int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
@@ -355,19 +385,18 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
 
 
 
-int recherche_textuelle(int n, int apparition[n], Client clients[], char num_tel[], char nom[], char prenom[], char email[]){
+void recherche_textuelle(int n, int apparition[n+1], Client clients[], char num_tel[], char nom[], char prenom[], char email[]){
     /**
-     * @param[in] n: int
-     * @param[out] apparition: tableau d'entiers
-     * @param[in] clients: tableau de structures Client
-     * @param[in] num_tel: chaîne de caractères
-     * @param[in] nom: chaîne de caractères
-     * @param[in] prenom: chaîne de caractères
-     * @param[in] email: chaîne de caractères
-     * @pre n > 0
-     * @post Remplit apparition avec les indices des clients correspondant aux critères de recherche
-     * @return 0
-     * Realisé par Jordan
+     * @param[in] n : int
+     * @param[in,out] apparition : [int]
+     * @param[in] clients : [Client]
+     * @param[in] num_tel, nom, prenom, email : [char]
+     * @pre apparition est un tableau de taille n+1 ; clients est un tableau de taille n contenant des éléments de type Client.
+     * Les champs de Client incluent `telephone`, `nom`, `prenom`, et `adresse_mel`, qui sont des chaînes de caractères valides.
+     * Les paramètres num_tel, nom, prenom, et email contiennent les motifs de recherche (ou des chaînes vides pour ignorer un filtre).
+     * La fonction `est_correspondant` vérifie si un champ correspond à un motif donné.
+     * @post Remplit le tableau apparition avec les lignes (commençant à 1) des éléments de clients correspondant à tous les critères fournis (num_tel, nom, prenom, et email).
+     * Réalisé par Jordan
      */
     int indice=0; //indice du tableau
     for(int i=0; i<n;i++){  //On parcourt les d'elements du tableau
@@ -376,24 +405,22 @@ int recherche_textuelle(int n, int apparition[n], Client clients[], char num_tel
             indice++;
         }
     }
-    return 0;
 }
 
 
 
-int recherche_textuelle_FILTRE(int n, int apparition[n], Client clients[], char nom[], char prenom[], char metier[], char cp[], char age[]){
+void recherche_textuelle_FILTRE(int n, int apparition[n+1], Client clients[], char nom[], char prenom[], char metier[], char cp[], char age[]){
     /**
-     * @param[in] n: int
-     * @param[out] apparition: tableau d'entiers
-     * @param[in] clients: tableau de structures Client
-     * @param[in] nom: chaîne de caractères
-     * @param[in] prenom: chaîne de caractères
-     * @param[in] metier: chaîne de caractères
-     * @param[in] cp: chaîne de caractères
-     * @pre n > 0
-     * @post Remplit apparition avec les indices des clients correspondant aux critères de recherche filtrés
-     * @return 1
-     * Realisé par Jordan
+     * @param[in] n : int
+     * @param[in,out] apparition : [int]
+     * @param[in] clients : [Client]
+     * @param[in] nom, prenom, metier, cp, age : [char]
+     * @pre apparition est un tableau de taille n+1 ; clients est un tableau de taille n contenant des éléments de type Client.
+     * Les champs de Client incluent `nom`, `prenom`, `profession`, `cp`, et `age` qui sont des chaînes de caractères valides.
+     * Les paramètres nom, prenom, metier, cp, et age contiennent les motifs de recherche (ou chaînes vides pour ignorer un filtre).
+     * La fonction `est_correspondant_FILTRE` vérifie si un champ correspond à un motif donné.
+     * @post Remplit le tableau apparition avec les lignes (commençant à 1) des éléments de clients correspondant à tous les critères fournis (nom, prenom, metier, cp, et age).
+     * Réalisé par Jordan
      */
     int indice=0; //indice du tableau
     for(int i=0; i<n;i++){  //On parcourt les d'elements du tableau
@@ -402,7 +429,25 @@ int recherche_textuelle_FILTRE(int n, int apparition[n], Client clients[], char 
             indice++;
         }
     }
-    return 1;
+}
+
+void recherche_donnee_vide(int n, int apparition[n+1], Client clients[]){
+    /**
+     * @param[in] n : int
+     * @param[in,out] apparition : [int]
+     * @param[in] clients : [Client]
+     * @pre apparition est un tableau de taille n+1 ; clients est un tableau de taille n contenant des éléments de type Client.
+     * Chaque élément de clients a des champs `telephone`, `nom`, `prenom`, `adresse_mel`, `ville`, `profession`, et `date_naissance` qui sont des chaînes de caractères valides.
+     * @post Remplit le tableau apparition avec les indices (commençant à 1) des éléments de clients où au moins un champ est vide.
+     * Réalisé par Jordan
+     */
+    int indice = 0;
+    for(int i=0; i<n; i++){
+        if((clients[i].telephone[0] == '\0') || (clients[i].nom[0] == '\0') || (clients[i].prenom[0] == '\0') || (clients[i].adresse_mel[0] == '\0')  || (clients[i].ville[0] == '\0') || (clients[i].profession[0] == '\0') || (clients[i].date_naissance[0] == '\0')){
+            apparition[indice] = i+1;
+            indice++;
+        }
+    }
 }
 
 void retirer_RLigne(char texte[]){
