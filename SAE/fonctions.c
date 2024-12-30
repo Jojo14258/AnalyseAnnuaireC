@@ -385,7 +385,7 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
 
 
 
-void recherche_textuelle(int n, int apparition[n+1], Client clients[], char num_tel[], char nom[], char prenom[], char email[]){
+int recherche_textuelle(int nb, Client clients[], char num_tel[], char nom[], char prenom[], char email[]){
     /**
      * @param[in] n : int
      * @param[in,out] apparition : [int]
@@ -399,12 +399,15 @@ void recherche_textuelle(int n, int apparition[n+1], Client clients[], char num_
      * Réalisé par Jordan
      */
     int indice=0; //indice du tableau
-    for(int i=0; i<n;i++){  //On parcourt les d'elements du tableau
-        if((est_correspondant(clients[i].telephone, num_tel) && (est_correspondant(clients[i].nom, nom)) && (est_correspondant(clients[i].prenom, prenom)) && (est_correspondant(clients[i].adresse_mel, email)))){ //Si tous les caracteres du motif correspondent
-            apparition[indice] = i+1;  //On enregistre les lignes d'apparition dans un tableau
-            indice++;
+    for(int i=0; i<nb;i++){  //On parcourt les d'elements du tableau
+        if((est_correspondant(clients[i].telephone, num_tel) &&
+            (est_correspondant(clients[i].nom, nom)) &&
+            (est_correspondant(clients[i].prenom, prenom)) &&
+            (est_correspondant(clients[i].adresse_mel, email)))){ //Si tous les caracteres du motif correspondent
+            return i+1;  //On enregistre les lignes d'apparition dans un tableau
         }
     }
+    return -1;
 }
 
 
@@ -424,7 +427,11 @@ void recherche_textuelle_FILTRE(int n, int apparition[n+1], Client clients[], ch
      */
     int indice=0; //indice du tableau
     for(int i=0; i<n;i++){  //On parcourt les d'elements du tableau
-        if((est_correspondant_FILTRE(clients[i].nom, nom)) && (est_correspondant_FILTRE(clients[i].prenom, prenom)) && (est_correspondant_FILTRE(clients[i].profession, metier)) && (est_correspondant_FILTRE(clients[i].cp, cp)) && (est_correspondant_FILTRE(clients[i].age, age))){ //Si tous les caracteres du motif correspondent
+        if((est_correspondant_FILTRE(clients[i].nom, nom)) &&
+           (est_correspondant_FILTRE(clients[i].prenom, prenom)) &&
+           (est_correspondant_FILTRE(clients[i].profession, metier)) &&
+           (est_correspondant_FILTRE(clients[i].cp, cp)) &&
+           (est_correspondant_FILTRE(clients[i].age, age))){ //Si tous les caracteres du motif correspondent
             apparition[indice] = i+1;  //On enregistre les lignes d'apparition dans un tableau
             indice++;
         }
