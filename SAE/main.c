@@ -2,8 +2,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+
 #include "fonctions.h"
 #include "type.h"
+
 
 #define CHEMIN "annuaire_exemple.csv"
 

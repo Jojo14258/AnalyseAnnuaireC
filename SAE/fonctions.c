@@ -75,32 +75,7 @@ int calculer_age(char date_aujourdhui[], char date_nais[]){
 
 }
 
-int est_correspondant(char carac1[], char motif[]){
-    /**
-     * @param[in] carac1: chaîne de caractères
-     * @param[in] motif: chaîne de caractères
-     * @pre carac1 et motif sont des chaînes de caractères valides
-     * @post Renvoie 1 si carac1 et motif correspondent exactement, 0 sinon
-     * @return 1 ou 0
-     * Réalisé par Jordan
-     */
-        int y = 0;
-        int longueur = taille(carac1);
-        int long_motif = taille(motif);
-        if(long_motif == 0){  //Si le motif est vide
-            return 1;
-        }
-        else if(longueur != long_motif){  //Les motifs pas de même longueurs ne correspondent pas
-            return 0;
-        }
-        while(y < longueur){  //Tant que les caracteres des 2 chaines ne sont pas tous parcourus...
-            if(carac1[y] != motif[y]){  //Si un des caractères ne correspond pas..
-                return 0;
-            }
-            y++;
-        }
-        return 1;
-}
+
 
 int est_correspondant_FILTRE(char carac1[], char motif[]){
     /**
@@ -387,23 +362,24 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
 
 int recherche_textuelle(int nb, Client clients[], char num_tel[], char nom[], char prenom[], char email[]){
     /**
-     * @param[in] n : int
-     * @param[in,out] apparition : [int]
+     * @param[in] nb : int
      * @param[in] clients : [Client]
      * @param[in] num_tel, nom, prenom, email : [char]
-     * @pre apparition est un tableau de taille n+1 ; clients est un tableau de taille n contenant des éléments de type Client.
+     * @pre clients est un tableau de taille nb contenant des éléments de type Client.
      * Les champs de Client incluent `telephone`, `nom`, `prenom`, et `adresse_mel`, qui sont des chaînes de caractères valides.
-     * Les paramètres num_tel, nom, prenom, et email contiennent les motifs de recherche (ou des chaînes vides pour ignorer un filtre).
-     * La fonction `est_correspondant` vérifie si un champ correspond à un motif donné.
-     * @post Remplit le tableau apparition avec les lignes (commençant à 1) des éléments de clients correspondant à tous les critères fournis (num_tel, nom, prenom, et email).
+     * Les paramètres num_tel, nom, prenom, et email sont des motifs de recherche (num_tel ne peut pas être vide, tandis que les autres peuvent être vides pour ignorer un filtre).
+     * La fonction compare les chaînes de manière insensible à la casse en utilisant `strcasecmp`.
+     * @post Renvoie la ligne (commençant à 1) du premier élément de clients correspondant à tous les critères fournis.
+     * Si aucun élément ne correspond, renvoie -1.
      * Réalisé par Jordan
      */
+
     int indice=0; //indice du tableau
     for(int i=0; i<nb;i++){  //On parcourt les d'elements du tableau
-        if((est_correspondant(clients[i].telephone, num_tel) &&
-            (est_correspondant(clients[i].nom, nom)) &&
-            (est_correspondant(clients[i].prenom, prenom)) &&
-            (est_correspondant(clients[i].adresse_mel, email)))){ //Si tous les caracteres du motif correspondent
+        if((strcasecmp(clients[i].telephone, num_tel) == 0) &&
+            ((strcasecmp(clients[i].nom, nom) == 0) || nom[0] == '\0') &&
+            ((strcasecmp(clients[i].prenom, prenom) == 0) || prenom[0] == '\0') &&
+            ((strcasecmp(clients[i].adresse_mel, email) == 0) || email[0] == '\0')){ //Si tous les caracteres du motif correspondent
             return i+1;  //On enregistre les lignes d'apparition dans un tableau
         }
     }
