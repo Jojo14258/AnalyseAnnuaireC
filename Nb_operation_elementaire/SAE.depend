@@ -1,0 +1,92 @@
+# depslib dependency file v1.0
+1733732726 source:z:\sae_dev\sae_s1.01et2\sae\main.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"fonctions.h"
+	"type.h"
+
+1733731811 z:\sae_dev\sae_s1.01et2\sae\fonctions.h
+	"type.h"
+	<stdio.h>
+
+1733728702 z:\sae_dev\sae_s1.01et2\sae\type.h
+
+1733732826 source:z:\sae_dev\sae_s1.01et2\sae\fonctions.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"type.h"
+
+1734540057 source:z:\sae_dev2\sae_s1.01et2\sae\fonctions.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"type.h"
+
+1734536675 z:\sae_dev2\sae_s1.01et2\sae\type.h
+
+1734540879 source:z:\sae_dev2\sae_s1.01et2\sae\main.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"fonctions.h"
+	"type.h"
+
+1734538621 z:\sae_dev2\sae_s1.01et2\sae\fonctions.h
+	"type.h"
+
+1735163511 source:c:\users\jooor\documents\revisionsc\sae_s1.01et2\sae\fonctions.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"type.h"
+
+1735162363 c:\users\jooor\documents\revisionsc\sae_s1.01et2\sae\type.h
+
+1735161839 source:c:\users\jooor\documents\revisionsc\sae_s1.01et2\sae\main.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"fonctions.h"
+	"type.h"
+
+1735162460 c:\users\jooor\documents\revisionsc\sae_s1.01et2\sae\fonctions.h
+	"type.h"
+
+1735589567 source:c:\users\jordan\documents\espace_travail\sae_s1.01et2\sae\fonctions.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"type.h"
+
+1735588929 c:\users\jordan\documents\espace_travail\sae_s1.01et2\sae\type.h
+
+1735590887 source:c:\users\jordan\documents\espace_travail\sae_s1.01et2\sae\main.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"fonctions.h"
+	"type.h"
+
+1735590785 c:\users\jordan\documents\espace_travail\sae_s1.01et2\sae\fonctions.h
+	"type.h"
+
+1735653974 source:c:\users\jordan\documents\espace_travail\sae_s1.01et2\nb_operation_elementaire\main.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"fonctions.h"
+	"type.h"
+
+1735654836 c:\users\jordan\documents\espace_travail\sae_s1.01et2\nb_operation_elementaire\fonctions.h
+	"type.h"
+
+1735588929 c:\users\jordan\documents\espace_travail\sae_s1.01et2\nb_operation_elementaire\type.h
+
+1735654237 source:c:\users\jordan\documents\espace_travail\sae_s1.01et2\nb_operation_elementaire\fonctions.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"type.h"
+

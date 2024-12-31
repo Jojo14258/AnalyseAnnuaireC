@@ -34,20 +34,6 @@ int compterLignesCSV(FILE *fichier) {
     return compteurLignes;
 }
 
-int taille(char motif[]){
-    /**
-    * @param[in] motif: chaîne de caractères
-    * @pre motif est une chaîne de caractères valide
-    * @post Renvoie la longueur de motif
-    * @return int
-    * Réalisé par Jordan
-    */
-    int i = 0;
-    while(motif[i] != '\0'){
-        i++;
-    }
-    return i;
-}
 int calculer_age(char date_aujourdhui[], char date_nais[]){
     /**
     * @param[in] date_aujourdhui: chaîne de caractères
@@ -88,8 +74,8 @@ int est_correspondant_FILTRE(char carac1[], char motif[]){
     */
         int y = 0;
         int nb = 0;
-        int longueur = taille(carac1);
-        int long_motif = taille(motif);
+        int longueur = strlen(carac1);
+        int long_motif = strlen(motif);
         while((y < longueur) && (y < long_motif)){  //Tant que les caracteres des 2 chaines ne sont pas tous parcourus...
             if(carac1[y] == motif[y]){
                 nb += 1;
@@ -238,7 +224,7 @@ void demander_date(char *date){
     printf("Veuillez entrer la date a laquelle vous avez ouvert ce programme. \n(format : 'JJ/MM/AAAA' Exemple:'01/05/2024') :\n");
     scanf("%s", date);
     sscanf(date, "%d/%d/%d", &jour, &mois, &annee); //On récupère les chiffres à part
-    while((taille(date) != 10) || (mois > 12) || (jour > 31)){
+    while((strlen(date) != 10) || (mois > 12) || (jour > 31)){
 
         printf("Date invalide. Reessayez (format : JJ/MM/AAAA) : ");
         scanf("%s", date);
@@ -367,7 +353,8 @@ int recherche_textuelle(int nb, Client clients[], char num_tel[], char nom[], ch
      * @param[in] num_tel, nom, prenom, email : [char]
      * @pre clients est un tableau de taille nb contenant des éléments de type Client.
      * Les champs de Client incluent `telephone`, `nom`, `prenom`, et `adresse_mel`, qui sont des chaînes de caractères valides.
-     * Les paramètres num_tel, nom, prenom, et email sont des motifs de recherche (num_tel ne peut pas être vide, tandis que les autres peuvent être vides pour ignorer un filtre).
+     * Les paramètres num_tel, nom, prenom, et email sont des motifs de recherche (num_tel ne peut pas être vide, tandis
+     * que les autres peuvent être vides pour ignorer un filtre).
      * La fonction compare les chaînes de manière insensible à la casse en utilisant `strcasecmp`.
      * @post Renvoie la ligne (commençant à 1) du premier élément de clients correspondant à tous les critères fournis.
      * Si aucun élément ne correspond, renvoie -1.
