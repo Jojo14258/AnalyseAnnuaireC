@@ -84,7 +84,7 @@ int est_correspondant_FILTRE(char carac1[], char motif[]){
         }
 
         if(nb == long_motif){ //Si tous les caractères du motif correspondent
-            return 1; //True
+            return 1;
         }
         return 0; //False
 
@@ -355,11 +355,11 @@ int recherche_textuelle(int nb, Client clients[], char num_tel[], char nom[], ch
      * Les champs de Client incluent `telephone`, `nom`, `prenom`, et `adresse_mel`, qui sont des chaînes de caractères valides.
      * Les paramètres num_tel, nom, prenom, et email sont des motifs de recherche (num_tel ne peut pas être vide, tandis
      * que les autres peuvent être vides pour ignorer un filtre).
-     * La fonction compare les chaînes de manière insensible à la casse en utilisant `strcasecmp`.
      * @post Renvoie la ligne (commençant à 1) du premier élément de clients correspondant à tous les critères fournis.
      * Si aucun élément ne correspond, renvoie -1.
      * Réalisé par Jordan
      */
+
     for(int i=0; i<nb;i++){  //On parcourt les d'elements du tableau
         if((strcasecmp(clients[i].telephone, num_tel) == 0) &&
             ((strcasecmp(clients[i].nom, nom) == 0) || nom[0] == '\0') &&
@@ -383,8 +383,7 @@ void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], 
      * Les champs de Client incluent `nom`, `prenom`, `profession`, `cp`, et `age` qui sont des chaînes de caractères valides.
      * Les paramètres nom, prenom, metier, cp, et age contiennent les motifs de recherche (ou chaînes vides pour ignorer un filtre).
      * La fonction `est_correspondant_FILTRE` vérifie si un champ correspond à un motif donné.
-     * @post Remplit le tableau apparition avec les lignes (commençant à 1) des éléments de clients correspondant
-     * à tous les critères fournis (nom, prenom, metier, cp, et age).
+     * @post Remplit le tableau apparition avec les lignes (commençant à 1) des éléments de clients correspondant à tous les critères fournis (nom, prenom, metier, cp, et age).
      * Réalisé par Jordan
      */
     int indice=0; //indice du tableau
@@ -400,18 +399,19 @@ void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], 
     }
 }
 
-void recherche_donnee_vide(int n, int apparition[n+1], Client clients[]){
+void recherche_donnee_vide(int nb, int apparition[nb+1], Client clients[]){
     /**
-     * @param[in] n : int
+     * @param[in] nb : int
      * @param[in,out] apparition : [int]
      * @param[in] clients : [Client]
-     * @pre apparition est un tableau de taille n+1 ; clients est un tableau de taille n contenant des éléments de type Client.
-     * Chaque élément de clients a des champs `telephone`, `nom`, `prenom`, `adresse_mel`, `ville`, `profession`, et `date_naissance` qui sont des chaînes de caractères valides.
+     * @pre apparition est un tableau de taille nb+1 ; clients est un tableau de taille nb contenant des éléments de type Client.
+     * Chaque élément de clients a des champs `telephone`, `nom`, `prenom`, `adresse_mel`, `ville`, `profession`, et `date_naissance`
+     * qui sont des chaînes de caractères valides.
      * @post Remplit le tableau apparition avec les indices (commençant à 1) des éléments de clients où au moins un champ est vide.
      * Réalisé par Jordan
      */
     int indice = 0;
-    for(int i=0; i<n; i++){
+    for(int i=0; i<nb; i++){
         if((clients[i].telephone[0] == '\0') || (clients[i].nom[0] == '\0') || (clients[i].prenom[0] == '\0') || (clients[i].adresse_mel[0] == '\0')  || (clients[i].ville[0] == '\0') || (clients[i].profession[0] == '\0') || (clients[i].date_naissance[0] == '\0')){
             apparition[indice] = i+1;
             indice++;

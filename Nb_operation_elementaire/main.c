@@ -18,10 +18,10 @@ const char *csv_files[NUM_FILES] = {
 
 int main() {
     char date_ouverture[11] = "00/00/0000";
-    int total_search_operations = 0;
-    int total_filter_operations = 0;
-
+    int nb_donnees = 2500;
     for (int i = 0; i < NUM_FILES; i++) {
+        int operation_recherche = 0;
+        int operation_filtre = 0;
         FILE *fic = fopen(csv_files[i], "r");
         if (fic == NULL) {
             printf("Echec ouverture fichier %s.\n", csv_files[i]);
@@ -40,25 +40,26 @@ int main() {
         enregistrer_csv(fic, clients, nb_clients, date_ouverture);
         fclose(fic);
 
-        int search_operations = 0;
-        int filter_operations = 0;
+
 
         // Count operations for search function
-        char num_tel[50] = "01.25.41.52.12"; // Example phone number
-        recherche_textuelle(nb_clients, clients, num_tel, "", "", "", &search_operations);
-        total_search_operations += search_operations;
+        char num_tel[50] = "66.66.66.66.66"; // Example phone number
+        recherche_textuelle(nb_clients, clients, num_tel, "", "", "", &operation_recherche);
 
         // Count operations for filter function
         int ligne_apparition[nb_clients + 1];
         for (int j = 0; j <= nb_clients; j++) {
             ligne_apparition[j] = '\0';
         }
-        recherche_textuelle_FILTRE(nb_clients, ligne_apparition, clients, "", "", "", "", "", &filter_operations);
-        total_filter_operations += filter_operations;
+
+        recherche_textuelle_FILTRE(nb_clients, ligne_apparition, clients, "qzgqgzqgzqgzqgz", "qzggqzqzqzg", "qzgqzgqgzgq", "qgzzqgqgz", "qgzqgqgzqzg", &operation_filtre);
+        printf("\nFichier : %s (%d donnees)\n\n", *(csv_files+i), nb_donnees);
+        printf("Nombre total d'operation sur la fonction recherche sans filtre: %d\n", operation_recherche);
+        printf("Nombre total d'operations sur la fonction recherche filtre: %d\n", operation_filtre);
+        nb_donnees = nb_donnees*2;
     }
 
-    printf("Total search operations: %d\n", total_search_operations);
-    printf("Total filter operations: %d\n", total_filter_operations);
+
 
     return 0;
 }

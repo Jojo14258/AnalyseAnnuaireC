@@ -79,7 +79,7 @@
 	"fonctions.h"
 	"type.h"
 
-1735768112 c:\users\jordan\documents\espace_travail\sae_s1.01et2\nb_operation_elementaire\fonctions.h
+1735654836 c:\users\jordan\documents\espace_travail\sae_s1.01et2\nb_operation_elementaire\fonctions.h
 	"type.h"
 
 1735588929 c:\users\jordan\documents\espace_travail\sae_s1.01et2\nb_operation_elementaire\type.h
@@ -88,5 +88,23 @@
 	<stdio.h>
 	<stdlib.h>
 	<string.h>
+	"type.h"
+
+1735771537 source:c:\users\jordan\documents\2eme_espace_travail\sae_s1.01et2\nb_operation_elementaire\fonctions.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"type.h"
+
+1735770856 c:\users\jordan\documents\2eme_espace_travail\sae_s1.01et2\nb_operation_elementaire\type.h
+
+1735770856 source:c:\users\jordan\documents\2eme_espace_travail\sae_s1.01et2\nb_operation_elementaire\main.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"fonctions.h"
+	"type.h"
+
+1735771421 c:\users\jordan\documents\2eme_espace_travail\sae_s1.01et2\nb_operation_elementaire\fonctions.h
 	"type.h"
 
