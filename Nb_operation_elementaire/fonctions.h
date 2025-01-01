@@ -14,6 +14,7 @@ void viderBuffer();
 int recherche_textuelle(int nb, Client clients[], char num_tel[], char nom[], char prenom[], char email[], int *compteur_op);
 void recherche_textuelle_FILTRE(int n, int apparition[n+1], Client clients[], char nom[], char prenom[], char metier[], char cp[], char age[], int *compteur_op);
 void recherche_donnee_vide(int n, int apparition[n+1], Client clients[]);
+int taille(char motif[]);
 int est_correspondant_FILTRE(char carac1[], char motif[], int *compteur_op);
 
 #endif // FONCTIONS_H_INCLUDED

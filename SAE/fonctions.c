@@ -84,7 +84,7 @@ int est_correspondant_FILTRE(char carac1[], char motif[]){
         }
 
         if(nb == long_motif){ //Si tous les caractères du motif correspondent
-            return 1;
+            return 1; //True
         }
         return 0; //False
 
@@ -360,8 +360,6 @@ int recherche_textuelle(int nb, Client clients[], char num_tel[], char nom[], ch
      * Si aucun élément ne correspond, renvoie -1.
      * Réalisé par Jordan
      */
-
-    int indice=0; //indice du tableau
     for(int i=0; i<nb;i++){  //On parcourt les d'elements du tableau
         if((strcasecmp(clients[i].telephone, num_tel) == 0) &&
             ((strcasecmp(clients[i].nom, nom) == 0) || nom[0] == '\0') &&
@@ -375,21 +373,22 @@ int recherche_textuelle(int nb, Client clients[], char num_tel[], char nom[], ch
 
 
 
-void recherche_textuelle_FILTRE(int n, int apparition[n+1], Client clients[], char nom[], char prenom[], char metier[], char cp[], char age[]){
+void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], char nom[], char prenom[], char metier[], char cp[], char age[]){
     /**
-     * @param[in] n : int
+     * @param[in] nb : int
      * @param[in,out] apparition : [int]
      * @param[in] clients : [Client]
      * @param[in] nom, prenom, metier, cp, age : [char]
-     * @pre apparition est un tableau de taille n+1 ; clients est un tableau de taille n contenant des éléments de type Client.
+     * @pre apparition est un tableau de taille nb+1 ; clients est un tableau de taille nb contenant des éléments de type Client.
      * Les champs de Client incluent `nom`, `prenom`, `profession`, `cp`, et `age` qui sont des chaînes de caractères valides.
      * Les paramètres nom, prenom, metier, cp, et age contiennent les motifs de recherche (ou chaînes vides pour ignorer un filtre).
      * La fonction `est_correspondant_FILTRE` vérifie si un champ correspond à un motif donné.
-     * @post Remplit le tableau apparition avec les lignes (commençant à 1) des éléments de clients correspondant à tous les critères fournis (nom, prenom, metier, cp, et age).
+     * @post Remplit le tableau apparition avec les lignes (commençant à 1) des éléments de clients correspondant
+     * à tous les critères fournis (nom, prenom, metier, cp, et age).
      * Réalisé par Jordan
      */
     int indice=0; //indice du tableau
-    for(int i=0; i<n;i++){  //On parcourt les d'elements du tableau
+    for(int i=0; i<nb;i++){  //On parcourt les d'elements du tableau
         if((est_correspondant_FILTRE(clients[i].nom, nom)) &&
            (est_correspondant_FILTRE(clients[i].prenom, prenom)) &&
            (est_correspondant_FILTRE(clients[i].profession, metier)) &&
