@@ -402,7 +402,7 @@ void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], 
 
 void recherche_donnee_vide(int nb, int apparition[nb+1], Client clients[]){
     /**
-     * @param[in] n : int
+     * @param[in] nb : int
      * @param[in,out] apparition : [int]
      * @param[in] clients : [Client]
      * @pre apparition est un tableau de taille nb+1 ; clients est un tableau de taille nb contenant des éléments de type Client.
