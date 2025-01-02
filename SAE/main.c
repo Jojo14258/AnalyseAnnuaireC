@@ -115,7 +115,7 @@ int main() {
                     char age[6];
                     int ligne_apparition[nb_clients+1]; //On s'assure que le tableau finit bien par '\0'
                     for(int i=0; i<=nb_clients; i++){
-                        ligne_apparition[i] = '\0';
+                        ligne_apparition[i] = -1;
                     }
                     viderBuffer();
                     printf("Saisissez le nom (Optionnel - Faire 'Entree' pour ne rien saisir) : \n");
@@ -135,7 +135,7 @@ int main() {
                     retirer_RLigne(age);
                     recherche_textuelle_FILTRE(nb_clients, ligne_apparition, clients, nom, prenom, metier, cp, age); //retourne un tableau tab[MAX_CLIENTS] chaque element est une ligne
                     printf("Voici les lignes dans lesquelles apparait ce que vous cherchez\n\n");
-                    for(int y=0; ligne_apparition[y] != '\0'; y++){
+                    for(int y=0; ligne_apparition[y] != -1; y++){
                         afficher_client(clients, (ligne_apparition[y]));
 
                     }

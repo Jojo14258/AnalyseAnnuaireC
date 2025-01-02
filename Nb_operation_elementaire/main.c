@@ -49,7 +49,7 @@ int main() {
         // Count operations for filter function
         int ligne_apparition[nb_clients + 1];
         for (int j = 0; j <= nb_clients; j++) {
-            ligne_apparition[j] = '\0';
+            ligne_apparition[j] = -1;
         }
 
         recherche_textuelle_FILTRE(nb_clients, ligne_apparition, clients, "qzgqgzqgzqgzqgz", "qzggqzqzqzg", "qzgqzgqgzgq", "qgzzqgqgz", "qgzqgqgzqzg", &operation_filtre);
