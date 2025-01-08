@@ -20,14 +20,14 @@ int main() {
     }
 
     demander_date(date_ouverture);
-    //étape 1 : enregister les clients existants dans le fichier csv > tableau de structure client
+    //ï¿½tape 1 : enregister les clients existants dans le fichier csv > tableau de structure client
     int nb_clients = compterLignesCSV(fic);
     if (nb_clients <= 0) {
-        printf("Aucun client trouvé dans le fichier.\n");
+        printf("Aucun client trouvï¿½ dans le fichier.\n");
         fclose(fic);
             exit(EXIT_FAILURE);
     }
-    rewind(fic); //On repart au début du fichier
+    rewind(fic); //On repart au dï¿½but du fichier
     Client clients[nb_clients];
     enregistrer_csv(fic, clients, nb_clients, date_ouverture);
     printf("\nNombre de clients lus : %d\n", nb_clients);
@@ -48,29 +48,23 @@ int main() {
         scanf("%d", &choix);
 
         switch (choix) {
-            case 1: //étape 2 : afficher tous les clients
+            case 1: //ï¿½tape 2 : afficher tous les clients
                 for(int i=1; i<= nb_clients; i++){
                     afficher_client(clients, i);
                 }
 
                 break;
 
-            case 2: //étape 3 : ajouter un client dans la structure + écrire sur le fichier csv
+            case 2: //ï¿½tape 3 : ajouter un client dans la structure + ï¿½crire sur le fichier csv
                 ajouter_client(clients, &nb_clients, nb_clients);
                 break;
 
             case 3:
-                //char telephone[15];
-                //printf("Entrez le numéro de téléphone du client à modifier: ");
-                //scanf("%s", telephone);
-                //modifier un client
+                modifier_client(clients, nb_clients);
                 break;
 
             case 4:
-                //char telephone[15];
-                //printf("Entrez le numéro de téléphone du client à supprimer: ");
-                //scanf("%s", telephone);
-                //supprimerClient(clients, &nombreClients, telephone);
+                supprimer_client(clients, nb_clients);
                 break;
 
             case 5:{
@@ -82,7 +76,7 @@ int main() {
                     printf("Saisissez le numero de telephone (obligatoire) : \n");
 
                     fgets(num_tel, 51, stdin);
-                    while(num_tel[0] == '\n'){   //Si l'utilisateur n'a pas saisi de numéro de téléphone
+                    while(num_tel[0] == '\n'){   //Si l'utilisateur n'a pas saisi de numï¿½ro de tï¿½lï¿½phone
                         printf("Vous devez saisir un num de tel : \n");
                         fgets(num_tel, 51, stdin);
                     }
@@ -161,11 +155,12 @@ int main() {
                 }
 
             case 9:
-                printf("Données sauvegardées. Au revoir!\n");
+                sauvegarder_clients(fic, clients, nb_clients);
+                printf("Donnï¿½es sauvegardï¿½es. Au revoir!\n");
                 break;
 
             default:
-                printf("Choix invalide. Veuillez réessayer.\n");
+                printf("Choix invalide. Veuillez rï¿½essayer.\n");
         }
     } while (choix != 9);
 

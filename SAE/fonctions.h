@@ -16,5 +16,11 @@ void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], 
 void recherche_donnee_vide(int nb, int apparition[nb+1], Client clients[]);
 int est_correspondant_FILTRE(char carac1[], char motif[]);
 
+
+void modifier_client(Client* clients, int nb_clients) ;
+void supprimer_client(Client* clients, int* nb_clients) ;
+void sauvegarder_clients(const char* nom_fichier, Client* clients, int nb_clients);
+
+
 #endif // FONCTIONS_H_INCLUDED
 

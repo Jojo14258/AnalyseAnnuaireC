@@ -435,9 +435,136 @@ void retirer_RLigne(char texte[]){
 
 
 
+void modifier_client(Client* clients, int nb_clients) {
+    char telephone[15];
+    int client_trouve = -1;
 
+    viderBuffer();
+    printf("Entrez le numero de telephone du client a modifier : ");
+    fgets(telephone, sizeof(telephone), stdin);
+    strtok(telephone, "\n");
 
+    for (int i = 0; i < nb_clients; i++) {
+        if (strcmp(clients[i].telephone, telephone) == 0) {
+            client_trouve = i;
+            break;
+        }
+    }
 
+    if (client_trouve == -1) {
+        printf("Aucun client trouvé avec ce numéro de téléphone.\n");
+        return;
+    }
+
+    printf("Client trouvé : %s, %s\n", clients[client_trouve].prenom, clients[client_trouve].nom);
+
+    // Modification des champs
+    printf("Laissez vide pour ne pas modifier le champ.\n");
+
+    char buffer[50];
+
+    viderBuffer();
+    printf("Nouveau prenom (%s) : ", clients[client_trouve].prenom);
+    fgets(buffer, sizeof(buffer), stdin);
+    if (strcmp(buffer, "\n") != 0) { // Vérifier si l'utilisateur n'a pas appuyé uniquement sur Entrée
+        strtok(buffer, "\n");
+        strncpy(clients[client_trouve].prenom, buffer, sizeof(clients[client_trouve].prenom));
+    }
+
+    printf("Nouveau nom (%s) : ", clients[client_trouve].nom);
+    fgets(buffer, sizeof(buffer), stdin);
+    if (strcmp(buffer, "\n") != 0) {
+        strtok(buffer, "\n");
+        strncpy(clients[client_trouve].nom, buffer, sizeof(clients[client_trouve].nom));
+    }
+
+    printf("Nouvelle ville (%s) : ", clients[client_trouve].ville);
+    fgets(buffer, sizeof(buffer), stdin);
+    if (strcmp(buffer, "\n") != 0) {
+        strtok(buffer, "\n");
+        strncpy(clients[client_trouve].ville, buffer, sizeof(clients[client_trouve].ville));
+    }
+
+    printf("Nouveau code postal (%s) : ", clients[client_trouve].cp);
+    fgets(buffer, sizeof(buffer), stdin);
+    if (strcmp(buffer, "\n") != 0) {
+        strtok(buffer, "\n");
+        strncpy(clients[client_trouve].cp, buffer, sizeof(clients[client_trouve].cp));
+    }
+
+    printf("Nouvelle adresse email (%s) : ", clients[client_trouve].adresse_mel);
+    fgets(buffer, sizeof(buffer), stdin);
+    if (strcmp(buffer, "\n") != 0) {
+        strtok(buffer, "\n");
+        strncpy(clients[client_trouve].adresse_mel, buffer, sizeof(clients[client_trouve].adresse_mel));
+    }
+
+    printf("Nouvelle profession (%s) : ", clients[client_trouve].profession);
+    fgets(buffer, sizeof(buffer), stdin);
+    if (strcmp(buffer, "\n") != 0) {
+        strtok(buffer, "\n");
+        strncpy(clients[client_trouve].profession, buffer, sizeof(clients[client_trouve].profession));
+    }
+
+    printf("Nouvelle date de naissance (%s) : ", clients[client_trouve].date_naissance);
+    fgets(buffer, sizeof(buffer), stdin);
+    if (strcmp(buffer, "\n") != 0) {
+        strtok(buffer, "\n");
+        strncpy(clients[client_trouve].date_naissance, buffer, sizeof(clients[client_trouve].date_naissance));
+    }
+
+    printf("Client modifié avec succès.\n");
+}
+
+void supprimer_client(Client* clients, int* nb_clients) {
+    char telephone[15];
+    int client_trouve = -1;
+
+    viderBuffer();
+    printf("Entrez le numero de telephone du client a supprimer : ");
+    fgets(telephone, sizeof(telephone), stdin);
+    strtok(telephone, "\n");
+
+    // Recherche du client par numéro de téléphone
+    for (int i = 0; i < *nb_clients; i++) {
+        if (strcmp(clients[i].telephone, telephone) == 0) {
+            client_trouve = i;
+            break;
+        }
+    }
+
+    if (client_trouve == -1) {
+        printf("Aucun client trouvé avec ce numéro de téléphone.\n");
+        return;
+    }
+
+    // Supprimer le client en décalant les éléments
+    for (int i = client_trouve; i < *nb_clients - 1; i++) {
+        clients[i] = clients[i + 1];
+    }
+    (*nb_clients)--;
+
+    printf("Client supprimé avec succès.\n");
+}
+
+void sauvegarder_clients(const char* nom_fichier, Client* clients, int nb_clients) {
+    //FILE* fichier = ouvrir_fichier(nom_fichier, "w");
+
+    for (int i = 0; i < nb_clients; i++) {
+        fprintf(nom_fichier, "%s,%s,%s,%s,%s,%s,%s\n",
+                strcmp(clients[i].prenom, "NULL") != 0 ? clients[i].prenom : "",
+                strcmp(clients[i].nom, "NULL") != 0 ? clients[i].nom : "",
+                strcmp(clients[i].ville, "NULL") != 0 ? clients[i].ville : "",
+                strcmp(clients[i].cp, "NULL") != 0 ? clients[i].cp : "",
+                clients[i].telephone,
+                strcmp(clients[i].adresse_mel, "NULL") != 0 ? clients[i].adresse_mel : "",
+                strcmp(clients[i].profession, "NULL") != 0 ? clients[i].profession : "",
+                strcmp(clients[i].date_naissance, "NULL") != 0 ? clients[i].date_naissance : "");
+    }
+
+    fclose(nom_fichier);
+    printf("Modifications sauvegardées dans le fichier '%s'.\n", nom_fichier);
+}
 
 
 
