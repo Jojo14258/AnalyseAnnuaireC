@@ -29,7 +29,7 @@ int main() {
             exit(EXIT_FAILURE);
     }
     rewind(fic); //On repart au debut du fichier
-    Client clients[nb_clients];
+    Client *clients = calloc(nb_clients, sizeof(Client));
 
     enregistrer_csv(fic, clients, nb_clients, date_ouverture);
     printf("\nNombre de clients lus : %d\n", nb_clients);
@@ -50,15 +50,15 @@ int main() {
         scanf("%d", &choix);
 
         switch (choix) {
-            case 1: //�tape 2 : afficher tous les clients
+            case 1: //etape 2 : afficher tous les clients
                 for(int i=1; i<= nb_clients; i++){
                     afficher_client(clients, i);
                 }
 
                 break;
 
-            case 2: //�tape 3 : ajouter un client dans la structure + �crire sur le fichier csv
-                ajouter_client(clients, &nb_clients, nb_clients+1);
+            case 2: //etape 3 : ajouter un client dans la structure + ecrire sur le fichier csv
+                ajouter_client(&clients, &nb_clients, date_ouverture);
                 break;
 
             case 3:
@@ -66,7 +66,7 @@ int main() {
                 break;
 
             case 4:
-                supprimer_client(clients, nb_clients);
+                supprimer_client(&clients, &nb_clients);
                 break;
 
             case 5:{
