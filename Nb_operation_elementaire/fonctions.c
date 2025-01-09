@@ -214,27 +214,6 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
 
 
 
-void demander_date(char *date){
-    /**
-    * @param[out] date: chaîne de caractères
-    * @pre date est un pointeur valide vers une zone mémoire pouvant contenir au moins 11 caractères
-    * @post Remplit date avec une date valide entrée par l'utilisateur au format "JJ/MM/AAAA"
-    * @post Vérifie que la date est valide (jour ≤ 31, mois ≤ 12, taille exacte de 10 caractères)
-    * Réalisé par Jordan
-    */
-    int jour = 0, mois = 0, annee = 0;
-    printf("Veuillez entrer la date a laquelle vous avez ouvert ce programme. \n(format : 'JJ/MM/AAAA' Exemple:'01/05/2024') :\n");
-    scanf("%s", date);
-    sscanf(date, "%d/%d/%d", &jour, &mois, &annee); //On récupère les chiffres à part
-    while((strlen(date) != 10) || (mois > 12) || (jour > 31)){
-
-        printf("Date invalide. Reessayez (format : JJ/MM/AAAA) : ");
-        scanf("%s", date);
-        sscanf(date, "%d/%d/%d", &jour, &mois, &annee);  // Relecture après chaque tentative
-    }
-}
-
-
 
 void viderBuffer(){
     /**
@@ -248,103 +227,7 @@ void viderBuffer(){
     }
 }
 
-void afficher_client(Client *clients, int ligne){
-    /**
-    * @param[in] clients: tableau de structures Client
-    * @param[in] ligne: int, numéro de la ligne du client à afficher (1-indexé)
-    * @pre clients est un tableau contenant des structures Client initialisées.
-    *      1 ≤ ligne ≤ nombre total de clients dans le tableau.
-    * @post Affiche les informations du client spécifié par le paramètre ligne
-    *       dans la console, y compris prénom, nom, ville, code postal,
-    *       téléphone, email, profession, date de naissance, et âge.
-    * Realisé par Jordan et Leia
-    */
-    printf("\nClient %d:\nPrenom: %s\nNom: %s\nVille: %s\nCode Postal: %s\nTelephone: %s\nEmail: %s\nMetier: %s\nDate Naisssance: %s (%s ans)\n",
-    ligne,
-    clients[ligne-1].prenom,
-    clients[ligne-1].nom,
-    clients[ligne-1].ville,
-    clients[ligne-1].cp,
-    clients[ligne-1].telephone,
-    clients[ligne-1].adresse_mel,
-    clients[ligne-1].profession,
-    clients[ligne-1].date_naissance,
-    clients[ligne-1].age);
-}
 
-
-
-
-int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
-    /**
-     * @param[in,out] clients: tableau de structures Client
-     * @param[in,out] nb_clients: pointeur vers un int
-     * @param[in] max_clients: int
-     * @pre nb_clients < max_clients
-     * @post Ajoute un nouveau client dans clients et met à jour nb_clients
-     * @post Les données du nouveau client sont ajoutées dans le fichier "annuaire_test.csv"
-     * @return 1 si l'opération a réussi, 0 sinon
-     * Realisé par Leia
-     */
-    FILE * fic = fopen("annuaire_test.csv", "a");
-    if (fic == NULL) {
-        printf("Échec ouverture fichier.\n");
-        exit(EXIT_FAILURE);
-    }
-
-    if (*nb_clients >= max_clients) {
-        printf("Erreur : le tableau des clients est plein.\n");
-        return 0;
-    }
-
-    printf("Ajout d'un nouveau client :\n");
-
-    // Lecture des informations du nouveau client
-    printf("Prénom : ");
-    scanf("%69s", clients[*nb_clients].prenom);
-
-    printf("Nom : ");
-    scanf("%69s", clients[*nb_clients].nom);
-
-    printf("Ville : ");
-    scanf(" %69[^\n]", clients[*nb_clients].ville);
-
-    printf("CP : ");
-    scanf(" %69[^\n]", clients[*nb_clients].cp);
-
-    printf("Téléphone : ");
-    scanf("%69s", clients[*nb_clients].telephone);
-
-    printf("Adresse e-mail : ");
-    scanf("%69s", clients[*nb_clients].adresse_mel);
-
-    printf("Profession : ");
-    scanf("%69s", clients[*nb_clients].profession);
-
-    printf("Date de naissance (jj/mm/aaaa) : ");
-    scanf("%69s", clients[*nb_clients].date_naissance);
-
-     if (fic) {
-        fprintf(fic, "%s,%s,%s %s,%s,%s,%s,%s\n",
-                clients[*nb_clients].prenom,
-                clients[*nb_clients].nom,
-                clients[*nb_clients].ville,
-                clients[*nb_clients].cp,
-                clients[*nb_clients].telephone,
-                clients[*nb_clients].adresse_mel,
-                clients[*nb_clients].profession,
-                clients[*nb_clients].date_naissance);
-    } else {
-        printf("Erreur : impossible d'écrire dans le fichier.\n");
-        return 0;
-    }
-
-    // Incrémenter le compteur de clients
-    (*nb_clients)++;
-
-    printf("Client ajouté avec succès.\n");
-    return 1;
-}
 
 
 
@@ -361,14 +244,14 @@ int recherche_textuelle(int nb, Client clients[], char num_tel[], char nom[], ch
      * Réalisé par Jordan
      */
     *compteur_op = 0;
-    for (int i = 0; i < nb; i++) {
-        (*compteur_op)++;
-        if ((strcasecmp(clients[i].telephone, num_tel) == 0) &&
-            ((strcasecmp(clients[i].nom, nom) == 0) || nom[0] == '\0') &&
-            ((strcasecmp(clients[i].prenom, prenom) == 0) || prenom[0] == '\0') &&
-            ((strcasecmp(clients[i].adresse_mel, email) == 0) || email[0] == '\0')) {
+    for (int i = 0; i < nb; i++) { (*compteur_op) += 2; //2 opérations répétées dans le if : la comparaison i < nb et l'incrémentation i++
+        if ((strcasecmp(clients[i].telephone, num_tel) == 0) && //4 opérations : accès indice, utilisation strcasecmp(), comparaison '==' et '&&'
+            ((strcasecmp(clients[i].nom, nom) == 0) || nom[0] == '\0') &&  //6 opérations : accès indice (x2), utilisation strcasecmp(), comparaison == (x2) et '&&'
+            ((strcasecmp(clients[i].prenom, prenom) == 0) || prenom[0] == '\0') && //6 opérations : accès indice (x2), utilisation strcasecmp(), comparaison == (x2) et '&&'
+            ((strcasecmp(clients[i].adresse_mel, email) == 0) || email[0] == '\0')) {  //5 opérations : accès indice (x2), utilisation strcasecmp(), comparaison == (x2)
+             printf("T%dT", (*compteur_op));
             return i + 1;
-        }
+        } ( *compteur_op)+= 23; //addition des opérations de test L.248 à 251
     }
     return -1;
 }
@@ -387,16 +270,16 @@ void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], 
      * Réalisé par Jordan
      */
     *compteur_op = 0;
-    int indice = 0;
-    for (int i = 0; i < nb; i++) {
-        if ((est_correspondant_FILTRE(clients[i].nom, nom, compteur_op)) &&
-            (est_correspondant_FILTRE(clients[i].prenom, prenom, compteur_op)) &&
-            (est_correspondant_FILTRE(clients[i].profession, metier, compteur_op)) &&
-            (est_correspondant_FILTRE(clients[i].cp, cp, compteur_op)) &&
-            (est_correspondant_FILTRE(clients[i].age, age, compteur_op))) {
-            apparition[indice] = i + 1;
-            indice++;
-        }
+    int indice = 0; (*compteur_op)+=2; //création d'un entier et assignation
+    for (int i = 0; i < nb; i++) { (*compteur_op) += 2; //2 opérations répétées dans le if : i< nb et i++
+        if ((est_correspondant_FILTRE(clients[i].nom, nom, compteur_op)) && //3+ Opérations : incrémentation dans est_correspondant + comparaison &&
+            (est_correspondant_FILTRE(clients[i].prenom, prenom, compteur_op)) && // 3+ Opérations : incrémentation dans est_correspondant + comparaison &&
+            (est_correspondant_FILTRE(clients[i].profession, metier, compteur_op)) && // 3+ Opération : incrémentation dans est_correspondant + comparaison &&
+            (est_correspondant_FILTRE(clients[i].cp, cp, compteur_op)) &&  // 3+ Opération : incrémentation dans est_correspondant + comparaison &&
+            ((strcasecmp(clients[i].age, age) == 0) || age[0] == '\0')) { //6 Opérations : Utilisation de strcmp, accès à l'indice du tableau (x2), comparaison '==' (x2) et '||'
+            apparition[indice] = i + 1; //3 Opérations : Accès à l'indice du tableau, assignation et addition
+            indice++;  //1 Opération Incrémentation
+        } (*compteur_op) += 22; //Addition des opérations L.275 281
     }
 }
 

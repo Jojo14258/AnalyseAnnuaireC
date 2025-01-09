@@ -7,18 +7,26 @@
 #include "type.h"
 
 
-#define NUM_FILES 4
+#define NUM_FILES 6
 const char *csv_files[NUM_FILES] = {
-    "annuaire1.csv",
-    "annuaire2.csv",
-    "annuaire3.csv",
-    "annuaire4.csv"
+    "annuaire_10_entrees.csv",
+    "annuaire_50_entrees.csv",
+    "annuaire_100_entrees.csv",
+    "annuaire_500_entrees.csv",
+    "annuaire_1000_entrees.csv",
+    "annuaire_5000_entrees.csv"
 };
-
+const char *nombre[NUM_FILES] = {
+    "10",
+    "50",
+    "100",
+    "500",
+    "1000",
+    "5000"
+};
 
 int main() {
     char date_ouverture[11] = "00/00/0000";
-    int nb_donnees = 2500;
     for (int i = 0; i < NUM_FILES; i++) {
         int operation_recherche = 0;
         int operation_filtre = 0;
@@ -42,21 +50,20 @@ int main() {
 
 
 
-        // Count operations for search function
-        char num_tel[50] = "66.66.66.66.66"; // Example phone number
+        // Nombre d'opération pour la recherche sur un client
+        char num_tel[50] = "66.66.66.66.66"; // Numéro de téléphone introuvable (pire cas)
         recherche_textuelle(nb_clients, clients, num_tel, "", "", "", &operation_recherche);
 
-        // Count operations for filter function
+        // Nb d'operation pour la fonction de recherche avec filtre
         int ligne_apparition[nb_clients + 1];
         for (int j = 0; j <= nb_clients; j++) {
             ligne_apparition[j] = -1;
         }
 
         recherche_textuelle_FILTRE(nb_clients, ligne_apparition, clients, "qzgqgzqgzqgzqgz", "qzggqzqzqzg", "qzgqzgqgzgq", "qgzzqgqgz", "qgzqgqgzqzg", &operation_filtre);
-        printf("\nFichier : %s (%d donnees)\n\n", *(csv_files+i), nb_donnees);
+        printf("\nFichier : %s (%s donnees)\n\n", *(csv_files+i), *(nombre+i));
         printf("Nombre total d'operation sur la fonction recherche sans filtre: %d\n", operation_recherche);
         printf("Nombre total d'operations sur la fonction recherche filtre: %d\n", operation_filtre);
-        nb_donnees = nb_donnees*2;
     }
 
 

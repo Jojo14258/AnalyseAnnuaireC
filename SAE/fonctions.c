@@ -288,18 +288,22 @@ void afficher_client(Client *clients, int ligne){
 
 int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     /**
-     * @param[in,out] clients: double pointeur vers un tableau de structures Client
-     * @param[in,out] nb_clients: pointeur vers un int
-     * @post Ajoute un nouveau client dans clients et met à jour nb_clients
-     * @return 1 si l'opération a réussi, 0 sinon
-     */
+     * @param[in,out] clients : [Client**]
+     * @param[in,out] nb_clients : int*
+     * @param[in] date_ouverture : [char]
+     * @pre `clients` pointe vers un tableau de structures `Client` pré-alloué ou nul.
+     *      `nb_clients` est un pointeur vers le nombre actuel de clients dans le tableau.
+     *      `date_ouverture` est une chaîne de caractères valide au format "JJ/MM/AAAA".
+     * @post Ajoute un nouveau client au tableau pointé par `clients`.
+     *       Les informations du client sont saisies auprès de l'utilisateur :
+     *       - `telephone` est obligatoire, tous les autres champs sont optionnels.
+     *       - Les champs sont alloués dynamiquement pour stocker les données.
+     *       - Si `date_naissance` est renseignée, le champ `age` est calculé et rempli.
+     *       Renvoie `1` en cas de succès, `0` en cas d'échec (ouverture fichier, allocation mémoire, etc.).
+     * Réalisé par Leia
+    */
 
     int age;
-    FILE *fic = fopen("annuaire_test.csv", "a");
-    if (fic == NULL) {
-        printf("Echec ouverture fichier.\n");
-        return 0;
-    }
 
     char num_tel[50], nom[50], prenom[50], email[50], metier[50], ville[51], cp[15], date_naissance[11];
 
@@ -309,7 +313,6 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     Client *temp = realloc(*clients, (*nb_clients + 1) * sizeof(Client));
     if (temp == NULL) {
         printf("Echec de la reallocation mémoire.\n");
-        fclose(fic);
         return 0;
     }
     *clients = temp;
@@ -327,7 +330,6 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     (*clients)[*nb_clients].telephone = calloc(strlen(num_tel) + 1, sizeof(char));
     if ((*clients)[*nb_clients].telephone == NULL) {
         printf("Echec d'allocation memoire pour le telephone.\n");
-        fclose(fic);
         return 0;
     }
     strcpy((*clients)[*nb_clients].telephone, num_tel);
@@ -338,7 +340,6 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     (*clients)[*nb_clients].adresse_mel = calloc(strlen(email) + 1, sizeof(char));
     if ((*clients)[*nb_clients].adresse_mel == NULL) {
         printf("Echec d'allocation memoire pour l'email.\n");
-        fclose(fic);
         return 0;
     }
     strcpy((*clients)[*nb_clients].adresse_mel, email);
@@ -349,7 +350,6 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     (*clients)[*nb_clients].nom = calloc(strlen(nom) + 1, sizeof(char));
     if ((*clients)[*nb_clients].nom == NULL) {
         printf("Echec d'allocation memoire pour le nom.\n");
-        fclose(fic);
         return 0;
     }
     strcpy((*clients)[*nb_clients].nom, nom);
@@ -360,7 +360,6 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     (*clients)[*nb_clients].prenom = calloc(strlen(prenom) + 1, sizeof(char));
     if ((*clients)[*nb_clients].prenom == NULL) {
         printf("Echec d'allocation memoire pour le prénom.\n");
-        fclose(fic);
         return 0;
     }
     strcpy((*clients)[*nb_clients].prenom, prenom);
@@ -371,7 +370,6 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     (*clients)[*nb_clients].profession = calloc(strlen(metier) + 1, sizeof(char));
     if ((*clients)[*nb_clients].profession == NULL) {
         printf("Echec d'allocation mémoire pour la profession.\n");
-        fclose(fic);
         return 0;
     }
     strcpy((*clients)[*nb_clients].profession, metier);
@@ -382,7 +380,6 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     (*clients)[*nb_clients].cp = calloc(strlen(cp) + 1, sizeof(char));
     if ((*clients)[*nb_clients].cp == NULL) {
         printf("Echec d'allocation memoire pour le code postal.\n");
-        fclose(fic);
         return 0;
     }
     strcpy((*clients)[*nb_clients].cp, cp);
@@ -393,7 +390,6 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     (*clients)[*nb_clients].ville = calloc(strlen(ville) + 1, sizeof(char));
     if ((*clients)[*nb_clients].ville == NULL) {
         printf("Echec d'allocation memoire pour la ville.\n");
-        fclose(fic);
         return 0;
     }
     strcpy((*clients)[*nb_clients].ville, ville);
@@ -402,13 +398,14 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     fgets(date_naissance, sizeof(date_naissance), stdin);
     retirer_RLigne(date_naissance);
     strncpy((*clients)[*nb_clients].date_naissance, date_naissance, sizeof((*clients)[*nb_clients].date_naissance));
-    age = calculer_age(date_ouverture, (*clients)[*nb_clients].date_naissance);
-    snprintf((*clients)[*nb_clients].age, 4, "%d", age); // Conversion de l'âge en chaine de caractere
+    strcpy((*clients)[*nb_clients].age, "NA"); // Par défaut, l'âge est initialisé comme non présent
+    if(date_naissance[0] != '\0'){ //Si l'utilisateur a bien entré une date de naissance
+        age = calculer_age(date_ouverture, (*clients)[*nb_clients].date_naissance);
+        snprintf((*clients)[*nb_clients].age, 4, "%d", age); // Conversion de l'âge en chaine de caractere
+    }
     // Mise à jour du compteur de clients
     (*nb_clients)++;
     printf("Client ajoute avec succes.\n");
-
-    fclose(fic);
     return 1;
 }
 
@@ -456,11 +453,11 @@ void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], 
      */
     int indice=0; //indice du tableau
     for(int i=0; i<nb;i++){  //On parcourt les d'elements du tableau
-        if((est_correspondant_FILTRE(clients[i].nom, nom)) &&
+        if((est_correspondant_FILTRE(clients[i].nom, nom)) &&  //On compare via une recherche type motif
            (est_correspondant_FILTRE(clients[i].prenom, prenom)) &&
            (est_correspondant_FILTRE(clients[i].profession, metier)) &&
            (est_correspondant_FILTRE(clients[i].cp, cp)) &&
-           (est_correspondant_FILTRE(clients[i].age, age))){ //Si tous les caracteres du motif correspondent
+           (strcasecmp(clients[i].age, age) == 0) || age[0] == '\0'){ //Si les âges sont exactement les mêmes ou que rien n'a été saisi
             apparition[indice] = i+1;  //On enregistre les lignes d'apparition dans un tableau
             indice++;
         }
@@ -491,6 +488,20 @@ void recherche_donnee_vide(int nb, int apparition[nb+1], Client clients[]){
 
 
 void modifier_client(Client *clients, int nb_clients, char date_ouverture[]) {
+    /**
+     * @param[in,out] clients : [Client*]
+     * @param[in] nb_clients : int
+     * @param[in] date_ouverture : [char]
+     * @pre `clients` est un tableau contenant `nb_clients` structures de type `Client`.
+     *      Chaque champ de `Client` est correctement initialisé (allocation mémoire dynamique pour les chaînes de caractères, si applicable).
+     *      `date_ouverture` est une chaîne valide au format "JJ/MM/AAAA".
+     * @post Permet à l'utilisateur de modifier les informations d'un client identifié par son numéro de téléphone.
+     *       - Si un champ n'est pas modifié, sa valeur actuelle est conservée.
+     *       - Les champs modifiés sont réalloués dynamiquement avec `calloc`, et la mémoire précédemment allouée est libérée avec `free`.
+     *       - Si une nouvelle date de naissance est fournie, le champ `age` est recalculé en fonction de `date_ouverture`.
+     *       Si aucun client correspondant au numéro de téléphone saisi n'est trouvé, la fonction affiche un message d'erreur et termine sans modification.
+     * Réalisé par Leia
+     */
     int age;
     char telephone[15];
     int client_trouve = -1;
@@ -595,6 +606,19 @@ void modifier_client(Client *clients, int nb_clients, char date_ouverture[]) {
 }
 
 void supprimer_client(Client **clients, int *nb_clients) {
+    /**
+     * @param[in,out] clients : [Client**]
+     * @param[in,out] nb_clients : int*
+     * @pre `clients` est un tableau contenant `*nb_clients` structures de type `Client`.
+     *      Chaque champ des structures `Client` a été initialisé avec une allocation dynamique si nécessaire.
+     * @post Supprime le client correspondant au numéro de téléphone saisi par l'utilisateur.
+     *       - Si aucun client n'est trouvé, un message est affiché, et aucune suppression n'est effectuée.
+     *       - La mémoire allouée dynamiquement pour les champs du client supprimé est libérée.
+     *       - Les clients suivants dans le tableau sont décalés pour combler l'espace laissé par le client supprimé.
+     *       - Le tableau est réalloué avec une taille réduite via `realloc`, et le compteur `*nb_clients` est décrémenté.
+     *       - Si `*nb_clients` devient nul, le tableau `clients` est également mis à jour pour refléter la réallocation (ou libération).
+     * Réalisé par Leia
+     */
     char telephone[15];
     int client_trouve = -1;
     viderBuffer();
@@ -644,6 +668,20 @@ void supprimer_client(Client **clients, int *nb_clients) {
 }
 
 void sauvegarder_clients(FILE *fic, Client *clients, int nb_clients) {
+    /**
+     * @param[in,out] fic : FILE*
+     * @param[in] clients : [Client*]
+     * @param[in] nb_clients : int
+     * @pre `fic` est un fichier ouvert en écriture (ou écriture/ajout).
+     *      `clients` est un tableau contenant `nb_clients` structures de type `Client`.
+     *      Chaque champ des structures `Client` a été initialisé.
+     * @post Sauvegarde les données des clients dans le fichier spécifié, une ligne par client, au format CSV.
+     *       - Les champs "NULL" dans les structures sont ignorés et remplacés par des chaînes vides.
+     *       - Si une erreur survient lors de l'écriture, un message d'erreur est affiché, et l'opération s'arrête immédiatement.
+     *       - Le fichier est fermé après la sauvegarde, sauf en cas d'erreur importante empêchant sa fermeture.
+     *       Affiche un message confirmant la réussite de l'opération.
+     * Réalisé par Leia
+     */
     if (fic == NULL) {
         perror("Erreur d'ouverture du fichier");
         return;
