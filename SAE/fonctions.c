@@ -112,7 +112,6 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
     while (fgets(ligne, sizeof(ligne), fic) && client_index < clients_maxi) {
         int index = 0;
         char temp[70];
-
         // Recupération du premier champ (prenom)
         int i = 0;
         while (ligne[index] != ',' && ligne[index] != '\n') {
@@ -208,7 +207,6 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
 
         client_index++;
     }
-    printf("test");
 }
 
 
@@ -285,9 +283,19 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
      * @return 1 si l'opération a réussi, 0 sinon
      * Realisé par Leia
      */
+
     FILE * fic = fopen("annuaire_test.csv", "a");
+    char num_tel[50];
+    char nom[50];
+    char prenom[50];
+    char email[50];
+    char metier[50];
+    char ville[51];
+    char cp[15];
+
+    char date_naissance[11];
     if (fic == NULL) {
-        printf("Échec ouverture fichier.\n");
+        printf("Echec ouverture fichier.\n");
         exit(EXIT_FAILURE);
     }
 
@@ -299,29 +307,57 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
     printf("Ajout d'un nouveau client :\n");
 
     // Lecture des informations du nouveau client
-    printf("Prénom : ");
-    scanf("%69s", clients[*nb_clients].prenom);
+    printf("Entrez le numero de telephone (obligatoire) :\n");
+    viderBuffer();
+    fgets(num_tel, 51, stdin);
+    while(num_tel[0] == '\n'){   //Si l'utilisateur n'a pas saisi de numero de telephone
+            printf("Vous devez saisir un num de tel : \n");
+            fgets(num_tel, 51, stdin);
+    }
+    clients[*nb_clients].telephone = calloc(strlen(num_tel)+1, sizeof(char));  //On définit la taille allouée en méoire dans l'attribut
+    retirer_RLigne(num_tel);
+    strcpy(clients[*nb_clients].telephone, num_tel);  //On l'ajoute à l'attribut de la structure
 
-    printf("Nom : ");
-    scanf("%69s", clients[*nb_clients].nom);
+    printf("Saisissez l'email (Optionnel - Faire 'Entree' pour ne rien saisir) : \n");
+    fgets(email, 51, stdin); //On récupère l'email
+    clients[*nb_clients].adresse_mel = calloc(strlen(email)+1, sizeof(char));
+    retirer_RLigne(email);
+    strncpy(clients[*nb_clients].adresse_mel, email, sizeof(email));  //On l'ajoute à l'attribut de la structure
 
-    printf("Ville : ");
-    scanf(" %69[^\n]", clients[*nb_clients].ville);
+    printf("Saisissez le nom (Optionnel - Faire 'Entree' pour ne rien saisir) : \n");
+    fgets(nom, 51, stdin);
+    clients[*nb_clients].nom = calloc(strlen(nom)+1, sizeof(char));
+    retirer_RLigne(nom);
+    strncpy(clients[*nb_clients].nom, nom, sizeof(nom));
 
-    printf("CP : ");
-    scanf(" %69[^\n]", clients[*nb_clients].cp);
+    printf("Saisissez le prenom (Optionnel - Faire 'Entree' pour ne rien saisir) : \n");
+    fgets(prenom, 51, stdin);
+    clients[*nb_clients].prenom = calloc(strlen(prenom)+1, sizeof(char));
+    retirer_RLigne(prenom);
+    strncpy(clients[*nb_clients].prenom, prenom, sizeof(prenom));
 
-    printf("Téléphone : ");
-    scanf("%69s", clients[*nb_clients].telephone);
+    printf("Saisissez la profession (Optionnel - Faire 'Entree' pour ne rien saisir) : \n");
+    fgets(metier, 51, stdin);
+    clients[*nb_clients].profession = calloc(strlen(metier)+1, sizeof(char));
+    retirer_RLigne(metier);
+    strncpy(clients[*nb_clients].profession, metier, sizeof(metier));
 
-    printf("Adresse e-mail : ");
-    scanf("%69s", clients[*nb_clients].adresse_mel);
+    printf("Saisissez le code postal (Optionnel - Faire 'Entree' pour ne rien saisir) : \n");
+    fgets(cp, 16, stdin);
+    clients[*nb_clients].cp = calloc(strlen(cp)+1, sizeof(char));
+    retirer_RLigne(cp);
+    strncpy(clients[*nb_clients].cp, cp, sizeof(cp));
 
-    printf("Profession : ");
-    scanf("%69s", clients[*nb_clients].profession);
+    printf("Saisissez la ville (Optionnel - Faire 'Entree' pour ne rien saisir) : \n");
+    fgets(ville, 16, stdin);
+    clients[*nb_clients].ville = calloc(strlen(ville)+1, sizeof(char));
+    retirer_RLigne(ville);
+    strncpy(clients[(*nb_clients)-1].ville, ville, sizeof(ville));
 
-    printf("Date de naissance (jj/mm/aaaa) : ");
-    scanf("%69s", clients[*nb_clients].date_naissance);
+    printf("Saisissez la date de naissance (Optionnel - Faire 'Entree' pour ne rien saisir) : \n");
+    fgets(date_naissance, 16, stdin);
+    retirer_RLigne(date_naissance);
+    strncpy(clients[*nb_clients].date_naissance, date_naissance, 11);
 
      if (fic) {
         fprintf(fic, "%s,%s,%s %s,%s,%s,%s,%s\n",
@@ -332,7 +368,7 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
                 clients[*nb_clients].telephone,
                 clients[*nb_clients].adresse_mel,
                 clients[*nb_clients].profession,
-                clients[*nb_clients].date_naissance);
+                clients[*nb_clients)].date_naissance);
     } else {
         printf("Erreur : impossible d'écrire dans le fichier.\n");
         return 0;
@@ -340,8 +376,8 @@ int ajouter_client(Client *clients, int *nb_clients, int max_clients) {
 
     // Incrémenter le compteur de clients
     (*nb_clients)++;
-
-    printf("Client ajouté avec succès.\n");
+    printf("\n%s\n", clients[*nb_clients-1].telephone);
+    printf("Client ajoute avec succes.\n");
     return 1;
 }
 
@@ -436,7 +472,8 @@ void retirer_RLigne(char texte[]){
 
 
 
-void modifier_client(Client* clients, int nb_clients) {
+void modifier_client(Client* clients, int nb_clients, char date_ouverture[]) {
+    int age;
     char telephone[15];
     int client_trouve = -1;
 
@@ -444,6 +481,13 @@ void modifier_client(Client* clients, int nb_clients) {
     printf("Entrez le numero de telephone du client a modifier : ");
     fgets(telephone, sizeof(telephone), stdin);
     strtok(telephone, "\n");
+
+    while(telephone[0] == '\n'){   //Si l'utilisateur n'a pas saisi de numero de telephone
+        printf("Vous devez saisir un num de tel : \n");
+        fgets(telephone, 16, stdin);
+    }
+    retirer_RLigne(telephone);
+
     for (int i = 0; i < nb_clients; i++) {
         if (strcmp(clients[i].telephone, telephone) == 0) {
             client_trouve = i;
@@ -451,12 +495,13 @@ void modifier_client(Client* clients, int nb_clients) {
         }
     }
 
+
     if (client_trouve == -1) {
         printf("Aucun client trouve avec ce numero de telephone.\n");
         return;
     }
 
-    printf("Client trouvé : %s, %s\n", clients[client_trouve].prenom, clients[client_trouve].nom);
+    printf("Client trouve : %s, %s\n", clients[client_trouve].prenom, clients[client_trouve].nom);
 
     // Modification des champs
     printf("Laissez vide pour ne pas modifier le champ.\n");
@@ -511,6 +556,8 @@ void modifier_client(Client* clients, int nb_clients) {
     if (strcmp(buffer, "\n") != 0) {
         strtok(buffer, "\n");
         strncpy(clients[client_trouve].date_naissance, buffer, sizeof(clients[client_trouve].date_naissance));
+        age = calculer_age(date_ouverture, clients[client_trouve].date_naissance);
+        snprintf(clients[client_trouve].age, 4, "%d", age); // Conversion de l'âge en chaine de caractere
     }
 
     printf("Client modifié avec succès.\n");
@@ -547,10 +594,18 @@ void supprimer_client(Client* clients, int* nb_clients) {
     printf("Client supprimé avec succès.\n");
 }
 
-void sauvegarder_clients(FILE *fic, Client* clients, int nb_clients){
-    printf("%s", clients[0].prenom);
+void sauvegarder_clients(FILE *fic, Client* clients, int nb_clients) {
+    if (fic == NULL) {
+        perror("Erreur d'ouverture du fichier");
+        return;
+    }
+
+    printf("Sauvegarde des clients :\n");
+
     for (int i = 0; i < nb_clients; i++) {
-        fprintf(fic, "%s,%s,%s,%s,%s,%s,%s, %s\n",
+        printf("Client %d: %s %s\n", i, clients[i].prenom, clients[i].nom); // Debug : affichage client
+        // Vérification et écriture des données
+        int written = fprintf(fic, "%s,%s,%s %s,%s,%s,%s,%s\n",
                 strcmp(clients[i].prenom, "NULL") != 0 ? clients[i].prenom : "",
                 strcmp(clients[i].nom, "NULL") != 0 ? clients[i].nom : "",
                 strcmp(clients[i].ville, "NULL") != 0 ? clients[i].ville : "",
@@ -559,10 +614,16 @@ void sauvegarder_clients(FILE *fic, Client* clients, int nb_clients){
                 strcmp(clients[i].adresse_mel, "NULL") != 0 ? clients[i].adresse_mel : "",
                 strcmp(clients[i].profession, "NULL") != 0 ? clients[i].profession : "",
                 strcmp(clients[i].date_naissance, "NULL") != 0 ? clients[i].date_naissance : "");
+
+        if (written < 0) {
+            perror("Erreur lors de l'écriture dans le fichier");
+            fclose(fic);
+            return;
+        }
     }
 
     fclose(fic);
-    printf("Modifications sauvegardees dans le fichier");
+    printf("Modifications sauvegardées dans le fichier\n");
 }
 
 int comparer_clients(const void* a, const void* b, const char* critere) {

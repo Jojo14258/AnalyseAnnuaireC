@@ -7,7 +7,7 @@
 #include "type.h"
 
 
-#define CHEMIN "annuaire_exemple.csv"
+#define CHEMIN "annuaire_test_clientMANQUANT.csv"
 
 
 int main() {
@@ -28,8 +28,9 @@ int main() {
         fclose(fic);
             exit(EXIT_FAILURE);
     }
-    rewind(fic); //On repart au d�but du fichier
+    rewind(fic); //On repart au debut du fichier
     Client clients[nb_clients];
+
     enregistrer_csv(fic, clients, nb_clients, date_ouverture);
     printf("\nNombre de clients lus : %d\n", nb_clients);
 
@@ -57,11 +58,11 @@ int main() {
                 break;
 
             case 2: //�tape 3 : ajouter un client dans la structure + �crire sur le fichier csv
-                ajouter_client(clients, &nb_clients, nb_clients);
+                ajouter_client(clients, &nb_clients, nb_clients+1);
                 break;
 
             case 3:
-                modifier_client(clients, nb_clients);
+                modifier_client(clients, nb_clients, date_ouverture);
                 break;
 
             case 4:
@@ -77,7 +78,7 @@ int main() {
                     printf("Saisissez le numero de telephone (obligatoire) : \n");
 
                     fgets(num_tel, 51, stdin);
-                    while(num_tel[0] == '\n'){   //Si l'utilisateur n'a pas saisi de num�ro de t�l�phone
+                    while(num_tel[0] == '\n'){   //Si l'utilisateur n'a pas saisi de num�ro de telephone
                         printf("Vous devez saisir un num de tel : \n");
                         fgets(num_tel, 51, stdin);
                     }
@@ -142,8 +143,6 @@ int main() {
                 break;
 
             case 8:{
-                    fclose(fic);
-                    fic = fopen(CHEMIN, "w+");
                     rewind(fic);
                     int ligne_apparition[nb_clients+1];
                     for(int i=0; i<=nb_clients; i++){
@@ -159,7 +158,7 @@ int main() {
 
             case 9:
                 rewind(fic);
-
+                fic = fopen(CHEMIN, "w+");
                 sauvegarder_clients(fic, clients, nb_clients);
                 printf("Donnees sauvegardees. Au revoir!\n");
                 break;
