@@ -208,6 +208,7 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
 
         client_index++;
     }
+    printf("test");
 }
 
 
@@ -443,7 +444,6 @@ void modifier_client(Client* clients, int nb_clients) {
     printf("Entrez le numero de telephone du client a modifier : ");
     fgets(telephone, sizeof(telephone), stdin);
     strtok(telephone, "\n");
-
     for (int i = 0; i < nb_clients; i++) {
         if (strcmp(clients[i].telephone, telephone) == 0) {
             client_trouve = i;
@@ -452,7 +452,7 @@ void modifier_client(Client* clients, int nb_clients) {
     }
 
     if (client_trouve == -1) {
-        printf("Aucun client trouvé avec ce numéro de téléphone.\n");
+        printf("Aucun client trouve avec ce numero de telephone.\n");
         return;
     }
 
@@ -547,11 +547,10 @@ void supprimer_client(Client* clients, int* nb_clients) {
     printf("Client supprimé avec succès.\n");
 }
 
-void sauvegarder_clients(const char* nom_fichier, Client* clients, int nb_clients) {
-    //FILE* fichier = ouvrir_fichier(nom_fichier, "w");
-
+void sauvegarder_clients(FILE *fic, Client* clients, int nb_clients){
+    printf("%s", clients[0].prenom);
     for (int i = 0; i < nb_clients; i++) {
-        fprintf(nom_fichier, "%s,%s,%s,%s,%s,%s,%s\n",
+        fprintf(fic, "%s,%s,%s,%s,%s,%s,%s, %s\n",
                 strcmp(clients[i].prenom, "NULL") != 0 ? clients[i].prenom : "",
                 strcmp(clients[i].nom, "NULL") != 0 ? clients[i].nom : "",
                 strcmp(clients[i].ville, "NULL") != 0 ? clients[i].ville : "",
@@ -562,9 +561,68 @@ void sauvegarder_clients(const char* nom_fichier, Client* clients, int nb_client
                 strcmp(clients[i].date_naissance, "NULL") != 0 ? clients[i].date_naissance : "");
     }
 
-    fclose(nom_fichier);
-    printf("Modifications sauvegardées dans le fichier '%s'.\n", nom_fichier);
+    fclose(fic);
+    printf("Modifications sauvegardees dans le fichier");
+}
+
+int comparer_clients(const void* a, const void* b, const char* critere) {
+    const Client* client_a = (const Client*)a;
+    const Client* client_b = (const Client*)b;
+
+    if (strcmp(critere, "nom") == 0) {
+        return strcmp(client_a->nom, client_b->nom);
+    } else if (strcmp(critere, "ville") == 0) {
+        return strcmp(client_a->ville, client_b->ville);
+    } else if (strcmp(critere, "code_postal") == 0) {
+        return strcmp(client_a->cp, client_b->cp);
+    } else if (strcmp(critere, "profession") == 0) {
+        return strcmp(client_a->profession, client_b->profession);
+    } else if (strcmp(critere, "date_naissance") == 0) {
+        return strcmp(client_a->date_naissance, client_b->date_naissance);
+    }
+
+    return 0; // Aucun tri si critère invalide
+}
+
+void trier_clients(Client* clients, int nb_clients, const char* critere) {
+    qsort(clients, nb_clients, sizeof(Client),
+          (int (*)(const void*, const void*))comparer_clients);
 }
 
 
+
+void afficher_avec_tri(Client* clients, int nb_clients) {
+    int choix;
+
+    printf("\nChoisissez un critère de tri :\n");
+    printf("1. Nom\n");
+    printf("2. Code postal\n");
+    printf("3. Profession\n");
+    printf("4. Date de naissance\n");
+    printf("Entrez votre choix : ");
+    scanf("%d", &choix);
+    getchar(); // Nettoyer le tampon
+
+    switch (choix) {
+        case 1:
+            trier_clients(clients, nb_clients, "nom");
+            break;
+        case 2:
+            trier_clients(clients, nb_clients, "code_postal");
+            break;
+        case 3:
+            trier_clients(clients, nb_clients, "profession");
+            break;
+        case 4:
+            trier_clients(clients, nb_clients, "date_naissance");
+            break;
+        default:
+            printf("Choix invalide, aucun tri effectué.\n");
+            return;
+    }
+
+    for(int i=1; i<= nb_clients; i++){
+        afficher_client(clients, i);
+    }
+}
 

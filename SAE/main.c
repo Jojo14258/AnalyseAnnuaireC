@@ -21,9 +21,10 @@ int main() {
 
     demander_date(date_ouverture);
     //�tape 1 : enregister les clients existants dans le fichier csv > tableau de structure client
+
     int nb_clients = compterLignesCSV(fic);
     if (nb_clients <= 0) {
-        printf("Aucun client trouv� dans le fichier.\n");
+        printf("Aucun client trouve dans le fichier.\n");
         fclose(fic);
             exit(EXIT_FAILURE);
     }
@@ -41,7 +42,7 @@ int main() {
         printf("4. Supprimer un client\n");
         printf("5. Rechercher un client\n");
         printf("6. Rechercher un/des clients avec filtre\n");
-        printf("7. Trier les clients par nom\n");
+        printf("7. Trier les clients\n");
         printf("8. Afficher les clients pour lesquels des donnees manquent\n");
         printf("9. Sauvegarder et quitter\n");
         printf("Entrez votre choix: ");
@@ -137,11 +138,13 @@ int main() {
                 }
 
             case 7:
-                //trierClientsParNom(clients, nombreClients);
-                //printf("Clients tris par nom.\n");
+                afficher_avec_tri(clients, nb_clients);
                 break;
 
             case 8:{
+                    fclose(fic);
+                    fic = fopen(CHEMIN, "w+");
+                    rewind(fic);
                     int ligne_apparition[nb_clients+1];
                     for(int i=0; i<=nb_clients; i++){
                         ligne_apparition[i] = '\0';
@@ -155,8 +158,10 @@ int main() {
                 }
 
             case 9:
+                rewind(fic);
+
                 sauvegarder_clients(fic, clients, nb_clients);
-                printf("Donn�es sauvegard�es. Au revoir!\n");
+                printf("Donnees sauvegardees. Au revoir!\n");
                 break;
 
             default:

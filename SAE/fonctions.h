@@ -19,7 +19,11 @@ int est_correspondant_FILTRE(char carac1[], char motif[]);
 
 void modifier_client(Client* clients, int nb_clients) ;
 void supprimer_client(Client* clients, int* nb_clients) ;
-void sauvegarder_clients(const char* nom_fichier, Client* clients, int nb_clients);
+void sauvegarder_clients(FILE *fic, Client* clients, int nb_clients);
+int comparer_clients(const void* a, const void* b, const char* critere);
+void trier_clients(Client* clients, int nb_clients, const char* critere);
+void afficher_avec_tri(Client* clients, int nb_clients) ;
+
 
 
 #endif // FONCTIONS_H_INCLUDED
