@@ -3,7 +3,7 @@
 Auteurs
 
 AMOUYAL Jordan, etudiant en BUT informatique, IUT Lyon 1 (G4S1B).                  
-QUILICHINI Leia, etudiante en BUT informatique, IUT LYON1 (G4S1B).
+QUILICHINI Leia, etudiante en BUT informatique, IUT LYON1 (G4S1B).      
 Réalisé le 11/01/2025
 
 Pour lancer notre programme, aller dans le dossier "SAE" et ouvrir sous codeblock le fichier "SAE.cbp".
@@ -18,17 +18,17 @@ Réalisation :
 
 Jordan : 
 
-Fonction de recherche textuelles sur un client
-Fonction de recherche avec filtre sur un/des clients
-Récupération des données
-Fonction d'affichage
-Fonction d'affichage des données manquantes
-Menu
+Fonction de recherche textuelles sur un client    
+Fonction de recherche avec filtre sur un/des clients    
+Récupération des données     
+Fonction d'affichage       
+Fonction d'affichage des données manquantes        
+Menu     
+     
+Leia :    
 
-Leia : 
-
-Ajout d'un client 
-Modification des données d'un client
-Suppression d'un client 
-Algorithme de trie
-Menu 
+Ajout d'un client      
+Modification des données d'un client    
+Suppression d'un client      
+Algorithme de trie    
+Menu       
