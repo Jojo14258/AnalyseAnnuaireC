@@ -16,13 +16,12 @@ void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], 
 void recherche_donnee_vide(int nb, int apparition[nb+1], Client clients[]);
 int est_correspondant_FILTRE(char carac1[], char motif[]);
 
-
+void trier_clients(Client* clients, int nb_clients, const char* critere);
+void afficher_avec_tri(Client *clients, int nb_clients);
 void modifier_client(Client *clients, int nb_clients, char date_ouverture[]);
 void supprimer_client(Client **clients, int *nb_clients);
 void sauvegarder_clients(FILE *fic, Client* clients, int nb_clients);
-int comparer_clients(const void *a, const void *b, const char *critere);
-void trier_clients(Client *clients, int nb_clients, const char *critere);
-void afficher_avec_tri(Client *clients, int nb_clients);
+
 
 
 

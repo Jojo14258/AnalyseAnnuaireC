@@ -93,7 +93,7 @@ int est_correspondant_FILTRE(char carac1[], char motif[]){
         int long_motif = strlen(motif);
         while((y < longueur) && (y < long_motif)){  //Tant que les caracteres des 2 chaines ne sont pas tous parcourus...
             if(carac1[y] == motif[y]){
-                nb += 1;
+                nb ++;
             }
             y++;
         }
@@ -127,7 +127,7 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
     while (fgets(ligne, sizeof(ligne), fic) && client_index < clients_maxi) {
         int index = 0;
         char temp[70];
-        // Recupération du premier champ (prenom)
+        // Recupération du 1er champ (prenom)
         int i = 0;
         while (ligne[index] != ',' && ligne[index] != '\n') {
             temp[i++] = ligne[index++];
@@ -269,7 +269,7 @@ void afficher_client(Client *clients, int ligne){
     * @post Affiche les informations du client spécifié par le paramètre ligne
     *       dans la console, y compris prénom, nom, ville, code postal,
     *       téléphone, email, profession, date de naissance, et âge.
-    * Realisé par Jordan et Leia
+    * Realisé par Jordan
     */
     printf("\nClient %d:\nPrenom: %s\nNom: %s\nVille: %s\nCode Postal: %s\nTelephone: %s\nEmail: %s\nMetier: %s\nDate Naisssance: %s (%s ans)\n",
     ligne,
@@ -322,7 +322,7 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     viderBuffer();
     fgets(num_tel, sizeof(num_tel), stdin);
     while (num_tel[0] == '\n') { // Si l'utilisateur n'a pas saisi de numéro de téléphone
-        printf("Vous devez saisir un numéro de telephone :\n");
+        printf("Vous devez saisir un numero de telephone :\n");
         fgets(num_tel, sizeof(num_tel), stdin);
     }
 
@@ -452,12 +452,12 @@ void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], 
      * Réalisé par Jordan
      */
     int indice=0; //indice du tableau
-    for(int i=0; i<nb;i++){  //On parcourt les d'elements du tableau
+    for(int i=0; i<nb;i++){  //On parcours les d'elements du tableau
         if((est_correspondant_FILTRE(clients[i].nom, nom)) &&  //On compare via une recherche type motif
            (est_correspondant_FILTRE(clients[i].prenom, prenom)) &&
            (est_correspondant_FILTRE(clients[i].profession, metier)) &&
            (est_correspondant_FILTRE(clients[i].cp, cp)) &&
-           (strcasecmp(clients[i].age, age) == 0) || age[0] == '\0'){ //Si les âges sont exactement les mêmes ou que rien n'a été saisi
+           ((strcasecmp(clients[i].age, age) == 0) || age[0] == '\0')){ //Si les âges sont exactement les mêmes ou que rien n'a été saisi
             apparition[indice] = i+1;  //On enregistre les lignes d'apparition dans un tableau
             indice++;
         }
@@ -712,36 +712,86 @@ void sauvegarder_clients(FILE *fic, Client *clients, int nb_clients) {
     printf("Modifications sauvegardees dans le fichier\n");
 }
 
-int comparer_clients(const void *a, const void *b, const char *critere) {
-    const Client* client_a = (const Client*)a;
-    const Client* client_b = (const Client*)b;
 
-    if (strcmp(critere, "nom") == 0) {
-        return strcmp(client_a->nom, client_b->nom);
-    } else if (strcmp(critere, "ville") == 0) {
-        return strcmp(client_a->ville, client_b->ville);
-    } else if (strcmp(critere, "code_postal") == 0) {
-        return strcmp(client_a->cp, client_b->cp);
-    } else if (strcmp(critere, "profession") == 0) {
-        return strcmp(client_a->profession, client_b->profession);
-    } else if (strcmp(critere, "date_naissance") == 0) {
-        return strcmp(client_a->date_naissance, client_b->date_naissance);
+
+
+void trier_clients(Client* clients, int nb_clients, const char* critere) {
+    /**
+     * @param[in,out] clients: tableau de structures Client
+     * @param[in] nb_clients: int
+     * @param[in] critere: chaîne de caractères
+     * @pre nb_clients > 0
+     * @pre clients est un tableau valide contenant nb_clients structures Client
+     * @pre critere est l'une des valeurs suivantes : "nom", "code_postal", "profession", "date_naissance"
+     * @post Trie le tableau clients en fonction du critère spécifié :
+     *       - "nom" pour trier par nom
+     *       - "code_postal" pour trier par code postal
+     *       - "profession" pour trier par profession
+     *       - "date_naissance" pour trier par date de naissance (ordre chronologique)
+     * Réalisé par Leia
+     */
+    for (int i = 0; i < nb_clients - 1; i++) {
+        int indice_min = i;
+
+        for (int j = i + 1; j < nb_clients; j++) {
+            int comparaison = 0;
+
+            if (strcmp(critere, "nom") == 0) {
+                comparaison = strcmp(clients[j].nom, clients[indice_min].nom);
+
+            } else if (strcmp(critere, "code_postal") == 0) {
+                comparaison = strcmp(clients[j].cp, clients[indice_min].cp);
+
+            } else if (strcmp(critere, "profession") == 0) {
+                comparaison = strcmp(clients[j].profession, clients[indice_min].profession);
+
+            } else if (strcmp(critere, "date_naissance") == 0) {
+                int jour_a, mois_a, annee_a, jour_b, mois_b, annee_b;
+
+                sscanf(clients[j].date_naissance, "%2d/%2d/%4d", &annee_a, &mois_a, &jour_a);
+                sscanf(clients[indice_min].date_naissance, "%2d/%2d/%4d", &annee_b, &mois_b, &jour_b);
+
+                if (annee_a != annee_b) {
+                    comparaison = annee_a - annee_b;
+                } else if (mois_a != mois_b) {
+                    comparaison = mois_a - mois_b;
+                } else {
+                    comparaison = jour_a - jour_b;
+                }
+            }
+
+            if (comparaison < 0) {
+                indice_min = j;
+            }
+        }
+
+        // Échange des clients si nécessaire
+        if (indice_min != i) {
+            Client temp = clients[i];
+            clients[i] = clients[indice_min];
+            clients[indice_min] = temp;
+        }
     }
-
-    return 0; // Aucun tri si critère invalide
 }
-
-void trier_clients(Client *clients, int nb_clients, const char *critere) {
-    qsort(clients, nb_clients, sizeof(Client),
-          (int (*)(const void*, const void*))comparer_clients);
-}
-
 
 
 void afficher_avec_tri(Client *clients, int nb_clients) {
+    /**
+     * @param[in,out] clients: tableau de structures Client
+     * @param[in] nb_clients: int
+     * @pre nb_clients > 0
+     * @pre clients est un tableau valide contenant nb_clients structures Client
+     * @post Affiche les clients triés selon un critère choisi par l'utilisateur :
+     *       . 1 pour le tri par nom
+     *       . 2 pour le tri par code postal
+     *       . 3 pour le tri par profession
+     *       . 4 pour le tri par date de naissance
+     * @post Aucun tri n'est effectué si le choix est invalide
+     * Réalisé par Leia
+     */
     int choix;
 
-    printf("\nChoisissez un critère de tri :\n");
+    printf("\nChoisissez un critere de tri :\n");
     printf("1. Nom\n");
     printf("2. Code postal\n");
     printf("3. Profession\n");
@@ -772,4 +822,6 @@ void afficher_avec_tri(Client *clients, int nb_clients) {
         afficher_client(clients, i);
     }
 }
+
+
 

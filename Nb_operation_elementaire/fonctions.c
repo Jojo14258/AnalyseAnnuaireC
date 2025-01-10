@@ -73,22 +73,21 @@ int est_correspondant_FILTRE(char carac1[], char motif[], int *compteur_op){
     * @return 1 ou 0
     * Réalisé par Jordan
     */
-        int y = 0;
-        int nb = 0;
-        int longueur = strlen(carac1);
-        int long_motif = strlen(motif);
-        while((y < longueur) && (y < long_motif)){  //Tant que les caracteres des 2 chaines ne sont pas tous parcourus...
-            (*compteur_op)++;
-            if(carac1[y] == motif[y]){
-                nb += 1;
+        int y = 0; (*compteur_op) +=2; //2 opérations : initialisation de la variable et assignation à 0
+        int nb = 0; (*compteur_op) +=2; //2 opérations : initialisation de la variable et assignation à 0
+        int longueur = strlen(carac1); (*compteur_op) +=3;  //3 opérations : initialisation de la variable, assignation d'une valeur et utilisation d'une fonction pré-programmé
+        int long_motif = strlen(motif); (*compteur_op) +=3;  //3 opérations : initialisation de la variable, assignation d'une valeur et utilisation d'une fonction pré-programmé
+        while((y < longueur) && (y < long_motif)){ (*compteur_op) +=3; //3 opérations : comparaisons '<' (x2) et '&&'
+            if(carac1[y] == motif[y]){ (*compteur_op) +=3; //3 opérations : accès à la valeur d'un tableau (x2) et comparaison '=='
+                nb++; (*compteur_op) +=1;   //1 opération : incrémentation de la variable
             }
-            y++;
+            y++; (*compteur_op) +=1;   //1 opération : incrémentation de la variable
         }
 
-        if(nb == long_motif){ //Si tous les caractères du motif correspondent
+        if(nb == long_motif){ (*compteur_op) +=1; //1 opération : comparaison '=='
             return 1;
         }
-        return 0; //False
+        return 0;
 
 }
 
@@ -215,18 +214,6 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
 
 
 
-void viderBuffer(){
-    /**
-     * @post Vide le buffer d'entrée standard
-     * Realisé par Jordan
-     */
-    int c = 0;
-    while (c != '\n' && c != EOF)
-    {
-        c = getchar();
-    }
-}
-
 
 
 
@@ -249,7 +236,6 @@ int recherche_textuelle(int nb, Client clients[], char num_tel[], char nom[], ch
             ((strcasecmp(clients[i].nom, nom) == 0) || nom[0] == '\0') &&  //6 opérations : accès indice (x2), utilisation strcasecmp(), comparaison == (x2) et '&&'
             ((strcasecmp(clients[i].prenom, prenom) == 0) || prenom[0] == '\0') && //6 opérations : accès indice (x2), utilisation strcasecmp(), comparaison == (x2) et '&&'
             ((strcasecmp(clients[i].adresse_mel, email) == 0) || email[0] == '\0')) {  //5 opérations : accès indice (x2), utilisation strcasecmp(), comparaison == (x2)
-             printf("T%dT", (*compteur_op));
             return i + 1;
         } ( *compteur_op)+= 23; //addition des opérations de test L.248 à 251
     }
@@ -283,38 +269,6 @@ void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], 
     }
 }
 
-void recherche_donnee_vide(int nb, int apparition[nb+1], Client clients[]){
-    /**
-     * @param[in] nb : int
-     * @param[in,out] apparition : [int]
-     * @param[in] clients : [Client]
-     * @pre apparition est un tableau de taille nb+1 ; clients est un tableau de taille nb contenant des éléments de type Client.
-     * Chaque élément de clients a des champs `telephone`, `nom`, `prenom`, `adresse_mel`, `ville`, `profession`, et `date_naissance` qui sont des chaînes de caractères valides.
-     * @post Remplit le tableau apparition avec les indices (commençant à 1) des éléments de clients où au moins un champ est vide.
-     * Réalisé par Jordan
-     */
-    int indice = 0;
-    for(int i=0; i<nb; i++){
-        if((clients[i].telephone[0] == '\0') || (clients[i].nom[0] == '\0') || (clients[i].prenom[0] == '\0') || (clients[i].adresse_mel[0] == '\0')  || (clients[i].ville[0] == '\0') || (clients[i].profession[0] == '\0') || (clients[i].date_naissance[0] == '\0')){
-            apparition[indice] = i+1;
-            indice++;
-        }
-    }
-}
-
-void retirer_RLigne(char texte[]){
-    /**
-     * @param[in,out] texte: chaîne de caractères
-     * @pre texte est une chaîne de caractères valide
-     * @post Supprime le caractère '\n' final de texte s'il existe
-     * Realisé par Jordan
-     */
-    int longueur = strlen(texte);
-
-    if (longueur > 0 && texte[longueur - 1] == '\n') {    // Vérifier s'il y a un '\n' à la fin et le supprimer
-        texte[longueur - 1] = '\0'; // Remplacer le retour à la ligne par '\0'
-    }
-}
 
 
 

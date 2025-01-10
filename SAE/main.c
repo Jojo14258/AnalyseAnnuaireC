@@ -7,7 +7,7 @@
 #include "type.h"
 
 
-#define CHEMIN "annuaire_test_clientMANQUANT.csv"
+#define CHEMIN "annuaire_exemple.csv"
 
 
 int main() {
@@ -139,7 +139,9 @@ int main() {
                 }
 
             case 7:
+
                 afficher_avec_tri(clients, nb_clients);
+
                 break;
 
             case 8:{
