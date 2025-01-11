@@ -23,9 +23,9 @@ int recherche_textuelle(int nb, Client clients[], char num_tel[], char nom[], ch
 void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], char nom[], char prenom[], char metier[], char cp[], char age[]);
 int est_correspondant_FILTRE(char carac1[], char motif[]);
 void afficher_avec_tri(Client *clients, int nb_clients);
-void trier_clients(Client* clients, int nb_clients, const char* critere);
+void trier_clients(Client *clients, int nb_clients, const char* critere);
 void recherche_donnee_vide(int nb, int apparition[nb+1], Client clients[]);
 
-void sauvegarder_clients(FILE *fic, Client* clients, int nb_clients);
+void sauvegarder_clients(FILE *fic, Client *clients, int nb_clients);
 
 #endif // FONCTIONS_H_INCLUDED
