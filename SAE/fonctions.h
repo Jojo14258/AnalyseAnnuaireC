@@ -12,12 +12,10 @@ int calculer_age(char date_aujourdhui[], char date_nais[]);
 void retirer_RLigne(char texte[]);
 void viderBuffer();
 
-
 void afficher_client(Client *clients, int ligne);
 int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]);
 void modifier_client(Client *clients, int nb_clients, char date_ouverture[]);
 void supprimer_client(Client **clients, int *nb_clients);
-
 
 int recherche_textuelle(int nb, Client clients[], char num_tel[], char nom[], char prenom[], char email[]);
 void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], char nom[], char prenom[], char metier[], char cp[], char age[]);
