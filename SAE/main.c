@@ -5,7 +5,7 @@
 #include "fonctions.h"
 #include "type.h"
 
-#define CHEMIN "annuaire_5000_entrees.csv"
+#define CHEMIN "annuaire_exemple.csv"
 
 int main() {
     char date_ouverture[11] = "00/00/0000";

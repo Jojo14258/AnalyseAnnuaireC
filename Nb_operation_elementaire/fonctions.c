@@ -291,33 +291,35 @@ void trier_clients(Client* clients, int nb_clients, const char* critere, int *co
     for (int i = 0; i < nb_clients - 1; i++) { (*compteur_op)+= 3; //3 opérations : comparaison '<', soustraction, et incrémentation i
         int indice_min = i; (*compteur_op)++; // 1 opération : initialisation de variable*
         (*compteur_op) += 2; // Initialisation de variable et addition par 1 dans la boucle for
-        for (int j = i + 1; j < nb_clients; j++) { (*compteur_op)+= 2;
-            int comparaison = 0;
+        for (int j = i + 1; j < nb_clients; j++) { (*compteur_op)+= 2;  (*compteur_op) += 2; // 2 Operations : comparaison '<' et incrémentation j
+            int comparaison = 0; (*compteur_op) ++; // 1 Operations : initialisation de variable
+            (*compteur_op)+= 2; // 2 Operations : Utilisation de strcmp et comparaison '==' (if du bas)
             if (strcmp(critere, "nom") == 0) {
                 // insensible à la casse
-                const char* str1 = clients[j].nom;
-                const char* str2 = clients[indice_min].nom;
-                while (*str1 && *str2) {
-                    char c1 = tolower((unsigned char)*str1);
-                    char c2 = tolower((unsigned char)*str2);
+                const char* str1 = clients[j].nom;  (*compteur_op)+= 3; // 3 Operations : initialisation de variable, accès indice/structure (x2)
+                const char* str2 = clients[indice_min].nom; (*compteur_op)+= 3; // 3 Operations : initialisation de variable, accès indice/structure (x2)
+                while (*str1 && *str2) {  (*compteur_op)+= 3; // 3 Operations : accès pointeurs (x2) et comparaison '&&'
+                    char c1 = tolower((unsigned char)*str1); (*compteur_op)+= 2; // 2 Operations : initialisation de variable, Utilisation 'tolower'
+                    char c2 = tolower((unsigned char)*str2); (*compteur_op)+= 2; // 2 Operations : initialisation de variable, Utilisation 'tolower'
+                    (*compteur_op)++; // 1 Operation : comparaison '!='
                     if (c1 != c2) {
-                        comparaison = c1 - c2;
+                        comparaison = c1 - c2;  (*compteur_op)++; // 1 Operation : soustraction '-'
                         break;
                     }
-                    str1++;
-                    str2++;
+                    str1++; (*compteur_op)++; // 1 Operation : incrémentation
+                    str2++; (*compteur_op)++; // 1 Operation : incrémentation
                 }
+                 (*compteur_op)++; // 1 Operation : comparaison '==' (if du bas)
                 if (comparaison == 0) {
-                    comparaison = tolower((unsigned char)*str1) - tolower((unsigned char)*str2); //on ne rentre pas toujours dans le if
-                }
+                    comparaison = tolower((unsigned char)*str1) - tolower((unsigned char)*str2); (*compteur_op)+= 4; // 4 Opérations : assignation de valeur, utilisation fonction tolower(x2), soustraction                 }
             }
 
 
-            else if (strcmp(critere, "code_postal") == 0){ //le 1er if est vrai donc pas d'opération
-                comparaison = strcmp(clients[j].cp, clients[indice_min].cp); //On n'entre pas dans la condition
+            else if (strcmp(critere, "code_postal") == 0){ //2 Opérations : utilisation de strcmp et comparaison '==' (ajout à la fin des else if)
+                comparaison = strcmp(clients[j].cp, clients[indice_min].cp); //On n'entre pas dans la condition (car le critère est le nom
             }
 
-            else if (strcmp(critere, "profession") == 0){ //le 1er if est vrai donc pas d'opération
+            else if (strcmp(critere, "profession") == 0){ //2 Opérations : utilisation de strcmp et comparaison '==' (ajout à la fin des else if)
                 // insensible a la casse
                 const char* str1 = clients[j].profession; //On n'entre pas dans la condition
                 const char* str2 = clients[indice_min].profession;
@@ -338,8 +340,8 @@ void trier_clients(Client* clients, int nb_clients, const char* critere, int *co
                 }
             }
 
-            else if (strcmp(critere, "date_naissance") == 0) {    //le 1er if est vrai donc pas d'opération
-                int jour_a, mois_a, annee_a, jour_b, mois_b, annee_b;
+            else if (strcmp(critere, "date_naissance") == 0) {    //2 Opérations : utilisation de strcmp et comparaison '==' (ajout à la fin des else if)
+                int jour_a, mois_a, annee_a, jour_b, mois_b, annee_b; //On n'entre pas dans la condition
 
                 sscanf(clients[j].date_naissance, "%2d/%2d/%4d", &annee_a, &mois_a, &jour_a);
                 sscanf(clients[indice_min].date_naissance, "%2d/%2d/%4d", &annee_b, &mois_b, &jour_b);
@@ -352,19 +354,23 @@ void trier_clients(Client* clients, int nb_clients, const char* critere, int *co
                     comparaison = annee_a - annee_b;
                 }
             }
+            (*compteur_op)+= 3; // 6 Opérations : ajout du nombre total des comparaisons effectués dans les else if ci-dessus.
+
+            (*compteur_op)++; // 1 Opération : Comparaison '<' (dans le if en bas)
             if (comparaison < 0) {
-                indice_min = j;
+                indice_min = j; (*compteur_op)++; // 1 Opération : assignation d'une valeur
             }
         }
+    }
 
 
 
-
+        (*compteur_op)++; // 1 Opération : comparaison '!='  (if du bas)
         // echange des clients si nécessaire
         if (indice_min != i) {
-            Client temp = clients[i];
-            clients[i] = clients[indice_min];
-            clients[indice_min] = temp;
+            Client temp = clients[i];  (*compteur_op)+= 2; // 2 Opérations : assignation d'une valeur, accès indice
+            clients[i] = clients[indice_min]; (*compteur_op)+= 3; // 3 Opérations : assignation d'une valeur, accès indice (x2)
+            clients[indice_min] = temp; (*compteur_op)+= 2; // 2 Opérations : assignation d'une valeur, accès indice
         }
     }
 }

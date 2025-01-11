@@ -121,7 +121,7 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
         i = 0;
 
          //nom
-        while (ligne[index] != ',' && ligne[index] != '\n') {   //
+        while (ligne[index] != ',' && ligne[index] != '\n') {   
             temp[i++] = ligne[index++];
         }
         temp[i] = '\0';
