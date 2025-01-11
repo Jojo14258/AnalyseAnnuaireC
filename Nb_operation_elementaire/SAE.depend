@@ -109,3 +109,22 @@
 1736612945 c:\users\jordan\documents\2eme_espace_travail\sae_s1.01et2\nb_operation_elementaire\fonctions.h
 	"type.h"
 
+1736629233 source:c:\users\jordan\documents\3eme_espace_travail\sae_s1.01et2\nb_operation_elementaire\fonctions.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	<ctype.h>
+	"type.h"
+
+1736629233 c:\users\jordan\documents\3eme_espace_travail\sae_s1.01et2\nb_operation_elementaire\type.h
+
+1736629233 source:c:\users\jordan\documents\3eme_espace_travail\sae_s1.01et2\nb_operation_elementaire\main.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"fonctions.h"
+	"type.h"
+
+1736629233 c:\users\jordan\documents\3eme_espace_travail\sae_s1.01et2\nb_operation_elementaire\fonctions.h
+	"type.h"
+

@@ -109,3 +109,22 @@
 1736416881 z:\sae dev\sae_s1.01et2\sae\fonctions.h
 	"type.h"
 
+1736629233 source:c:\users\jordan\documents\3eme_espace_travail\sae_s1.01et2\sae\fonctions.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	<ctype.h>
+	"type.h"
+
+1736629233 c:\users\jordan\documents\3eme_espace_travail\sae_s1.01et2\sae\type.h
+
+1736629233 source:c:\users\jordan\documents\3eme_espace_travail\sae_s1.01et2\sae\main.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"fonctions.h"
+	"type.h"
+
+1736629233 c:\users\jordan\documents\3eme_espace_travail\sae_s1.01et2\sae\fonctions.h
+	"type.h"
+
