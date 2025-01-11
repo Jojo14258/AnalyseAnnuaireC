@@ -724,11 +724,10 @@ void trier_clients(Client* clients, int nb_clients, const char* critere) {
      * @pre clients est un tableau valide contenant nb_clients structures Client
      * @pre critere est l'une des valeurs suivantes : "nom", "code_postal", "profession", "date_naissance"
      * @post Trie le tableau clients en fonction du critère spécifié :
-     *       - "nom" pour trier par nom
-     *       - "code_postal" pour trier par code postal
-     *       - "profession" pour trier par profession
-     *       - "date_naissance" pour trier par date de naissance (ordre chronologique)
-     * Réalisé par Leia
+     *       - "nom" : tri insensible à la casse par ordre alphabétique des noms
+     *       - "code_postal" : tri par ordre alphabétique des codes postaux
+     *       - "profession" : tri insensible à la casse par ordre alphabétique des professions
+     *       - "date_naissance" : tri chronologique des dates de naissance (jj/mm/aaaa)
      */
     for (int i = 0; i < nb_clients - 1; i++) {
         int indice_min = i;
@@ -737,13 +736,49 @@ void trier_clients(Client* clients, int nb_clients, const char* critere) {
             int comparaison = 0;
 
             if (strcmp(critere, "nom") == 0) {
-                comparaison = strcmp(clients[j].nom, clients[indice_min].nom);
+                // insensible à la casse
+                const char* str1 = clients[j].nom;
+                const char* str2 = clients[indice_min].nom;
+
+                while (*str1 && *str2) {
+                    char c1 = tolower((unsigned char)*str1);
+                    char c2 = tolower((unsigned char)*str2);
+
+                    if (c1 != c2) {
+                        comparaison = c1 - c2;
+                        break;
+                    }
+                    str1++;
+                    str2++;
+                }
+
+                if (comparaison == 0) {
+                    comparaison = tolower((unsigned char)*str1) - tolower((unsigned char)*str2);
+                }
 
             } else if (strcmp(critere, "code_postal") == 0) {
                 comparaison = strcmp(clients[j].cp, clients[indice_min].cp);
 
             } else if (strcmp(critere, "profession") == 0) {
-                comparaison = strcmp(clients[j].profession, clients[indice_min].profession);
+                // insensible a la casse
+                const char* str1 = clients[j].profession;
+                const char* str2 = clients[indice_min].profession;
+
+                while (*str1 && *str2) {
+                    char c1 = tolower((unsigned char)*str1);
+                    char c2 = tolower((unsigned char)*str2);
+
+                    if (c1 != c2) {
+                        comparaison = c1 - c2;
+                        break;
+                    }
+                    str1++;
+                    str2++;
+                }
+
+                if (comparaison == 0) {
+                    comparaison = tolower((unsigned char)*str1) - tolower((unsigned char)*str2);
+                }
 
             } else if (strcmp(critere, "date_naissance") == 0) {
                 int jour_a, mois_a, annee_a, jour_b, mois_b, annee_b;
@@ -751,12 +786,12 @@ void trier_clients(Client* clients, int nb_clients, const char* critere) {
                 sscanf(clients[j].date_naissance, "%2d/%2d/%4d", &annee_a, &mois_a, &jour_a);
                 sscanf(clients[indice_min].date_naissance, "%2d/%2d/%4d", &annee_b, &mois_b, &jour_b);
 
-                if (annee_a != annee_b) {
-                    comparaison = annee_a - annee_b;
+                if (jour_a != jour_b) {
+                    comparaison = jour_a - jour_b;
                 } else if (mois_a != mois_b) {
                     comparaison = mois_a - mois_b;
                 } else {
-                    comparaison = jour_a - jour_b;
+                    comparaison = annee_a - annee_b;
                 }
             }
 
@@ -765,16 +800,15 @@ void trier_clients(Client* clients, int nb_clients, const char* critere) {
             }
         }
 
-        // Échange des clients si nécessaire
+        // echange des clients si nécessaire
         if (indice_min != i) {
             Client temp = clients[i];
             clients[i] = clients[indice_min];
             clients[indice_min] = temp;
         }
+
     }
 }
-
-
 void afficher_avec_tri(Client *clients, int nb_clients) {
     /**
      * @param[in,out] clients: tableau de structures Client
