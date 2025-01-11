@@ -2,17 +2,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-
 #include "fonctions.h"
 #include "type.h"
 
-
 #define CHEMIN "annuaire_exemple.csv"
-
 
 int main() {
     char date_ouverture[11] = "00/00/0000";
-    // Ouvrir le fichier CSV
+
     FILE * fic = fopen(CHEMIN, "r");
     if (fic == NULL) {
         printf("Echec ouverture fichier.\n");
@@ -20,7 +17,6 @@ int main() {
     }
 
     demander_date(date_ouverture);
-    //�tape 1 : enregister les clients existants dans le fichier csv > tableau de structure client
 
     int nb_clients = compterLignesCSV(fic);
     if (nb_clients <= 0) {
@@ -50,26 +46,25 @@ int main() {
         scanf("%d", &choix);
 
         switch (choix) {
-            case 1: //etape 2 : afficher tous les clients
+            case 1: //affichage
                 for(int i=1; i<= nb_clients; i++){
                     afficher_client(clients, i);
                 }
-
                 break;
 
-            case 2: //etape 3 : ajouter un client dans la structure + ecrire sur le fichier csv
+            case 2: //ajout
                 ajouter_client(&clients, &nb_clients, date_ouverture);
                 break;
 
-            case 3:
+            case 3: //modification
                 modifier_client(clients, nb_clients, date_ouverture);
                 break;
 
-            case 4:
+            case 4: //suppresion
                 supprimer_client(&clients, &nb_clients);
                 break;
 
-            case 5:{
+            case 5:{ //recherche
                     char num_tel[50];
                     char nom[50];
                     char prenom[50];
@@ -78,8 +73,8 @@ int main() {
                     printf("Saisissez le numero de telephone (obligatoire) : \n");
 
                     fgets(num_tel, 51, stdin);
-                    while(num_tel[0] == '\n'){   //Si l'utilisateur n'a pas saisi de num�ro de telephone
-                        printf("Vous devez saisir un num de tel : \n");
+                    while(num_tel[0] == '\n'){   //Si l'utilisateur n'a pas saisi de numero de telephone
+                        printf("Vous devez saisir un num de telephone : \n");
                         fgets(num_tel, 51, stdin);
                     }
                     retirer_RLigne(num_tel);
@@ -100,10 +95,10 @@ int main() {
                     else{
                         printf("Nous n'avons trouve aucun client correspondant");
                     }
-
                     break;
                 }
-            case 6:{
+
+            case 6:{ //recherche avec fitre
                     char nom[50];
                     char prenom[50];
                     char metier[50];
@@ -133,18 +128,15 @@ int main() {
                     printf("Voici les lignes dans lesquelles apparait ce que vous cherchez\n\n");
                     for(int y=0; ligne_apparition[y] != -1; y++){
                         afficher_client(clients, (ligne_apparition[y]));
-
                     }
                     break;
                 }
 
-            case 7:
-
+            case 7: //trie
                 afficher_avec_tri(clients, nb_clients);
-
                 break;
 
-            case 8:{
+            case 8:{ //donnees manquantes
                     rewind(fic);
                     int ligne_apparition[nb_clients+1];
                     for(int i=0; i<=nb_clients; i++){
@@ -153,12 +145,11 @@ int main() {
                     recherche_donnee_vide(nb_clients, ligne_apparition, clients);
                     for(int y=0; ligne_apparition[y] != '\0'; y++){
                         afficher_client(clients, (ligne_apparition[y]));
-
                     }
                      break;
                 }
 
-            case 9:
+            case 9: //sauvegarde
                 rewind(fic);
                 fic = fopen(CHEMIN, "w+");
                 sauvegarder_clients(fic, clients, nb_clients);
@@ -166,7 +157,7 @@ int main() {
                 break;
 
             default:
-                printf("Choix invalide. Veuillez r�essayer.\n");
+                printf("Choix invalide. Veuillez reessayer.\n");
         }
     } while (choix != 9);
 
