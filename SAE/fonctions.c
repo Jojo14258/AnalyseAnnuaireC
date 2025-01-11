@@ -1,38 +1,45 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
 #include "type.h"
 
-
-void retirer_RLigne(char texte[]){
+void demander_date(char *date){
     /**
-     * @param[in,out] texte: chaîne de caractères
-     * @pre texte est une chaîne de caractères valide
-     * @post Supprime le caractère '\n' final de texte s'il existe
-     * Realisé par Jordan
-     */
-    int longueur = strlen(texte);
+    * @param[out] date: chaîne de caractères
+    * @pre date est un pointeur valide vers une zone mémoire pouvant contenir au moins 11 caractères
+    * @post Remplit date avec une date valide entrée par l'utilisateur au format "JJ/MM/AAAA"
+    * @post Vérifie que la date est valide (jour ≤ 31, mois ≤ 12, taille exacte de 10 caractères)
+    * Réalisé par Jordan
+    */
 
-    if (longueur > 0 && texte[longueur - 1] == '\n') {    // Vérifier s'il y a un '\n' à la fin et le supprimer
-        texte[longueur - 1] = '\0'; // Remplacer le retour à la ligne par '\0'
+    int jour = 0, mois = 0, annee = 0;
+
+    printf("Veuillez entrer la date a laquelle vous avez ouvert ce programme. \n(format : 'JJ/MM/AAAA' Exemple:'01/05/2024') :\n");
+    scanf("%s", date);
+    sscanf(date, "%d/%d/%d", &jour, &mois, &annee); //On récupère les chiffres à part
+
+    while((strlen(date) != 10) || (mois > 12) || (jour > 31)){
+        printf("Date invalide. Reessayez (format : JJ/MM/AAAA) : ");
+        scanf("%s", date);
+        sscanf(date, "%d/%d/%d", &jour, &mois, &annee);  // Relecture après chaque tentative
     }
 }
 
-
-
-int compterLignesCSV(FILE *fichier) {
+int compterLignesCSV(FILE *fic) {
     /**
-     * @param[in] fichier: pointeur vers un FILE
-     * @pre fichier est un fichier valide ouvert en lecture
+     * @param[in] fic: pointeur vers un FILE
+     * @pre fic est un fichier valide ouvert en lecture
      * @post Calcule et renvoie le nombre de lignes (y compris la dernière ligne si elle ne se termine pas par un saut de ligne) dans le fichier
      * @return int, représentant le nombre total de lignes dans le fichier
      * Réalisé par Jordan
      */
+
     int compteurLignes = 0;
     char caractere;
     int derniereLigneNonVide = 0;
 
-    while ((caractere = fgetc(fichier)) != EOF) {
+    while ((caractere = fgetc(fic)) != EOF) {
         if (caractere == '\n') {
             compteurLignes++;
             derniereLigneNonVide = 0; // On a vu un saut de ligne
@@ -47,62 +54,6 @@ int compterLignesCSV(FILE *fichier) {
     }
 
     return compteurLignes;
-}
-
-int calculer_age(char date_aujourdhui[], char date_nais[]){
-    /**
-    * @param[in] date_aujourdhui: chaîne de caractères
-    * @param[in] date_nais: chaîne de caractères
-    * @pre date_aujourdhui est une chaîne valide représentant une date au format "JJ/MM/AAAA"
-    * @pre date_nais est une chaîne valide représentant une date au format "JJ/MM/AAAA"
-    * @post Calcule l'âge en années à partir de la date de naissance (date_nais) et de la date actuelle (date_aujourdhui)
-    * @post Si l'anniversaire n'est pas encore passé dans l'année courante, l'âge est réduit de 1
-    * @return int, représentant l'âge calculé
-    * Réalisé par Jordan
-    */
-    int jour_aujourdhui, mois_aujourdhui, annee_aujourdhui;
-    int jour_nais, mois_nais, annee_nais;
-
-    // Extraction des dates
-    sscanf(date_aujourdhui, "%d/%d/%d", &jour_aujourdhui, &mois_aujourdhui, &annee_aujourdhui);
-    sscanf(date_nais, "%d/%d/%d", &jour_nais, &mois_nais, &annee_nais);
-    int age = annee_aujourdhui - annee_nais;
-    // cas ou l'anniv n'est pas encore passé
-    if (mois_aujourdhui < mois_nais || (mois_aujourdhui == mois_nais && jour_aujourdhui < jour_nais)) {
-        age--;  // Réduire l'âge de 1 an
-    }
-
-    return age;
-
-}
-
-
-
-int est_correspondant_FILTRE(char carac1[], char motif[]){
-    /**
-    * @param[in] carac1: chaîne de caractères
-    * @param[in] motif: chaîne de caractères
-    * @pre carac1 et motif sont des chaînes de caractères valides
-    * @post Renvoie 1 si motif correspond partiellement à carac1, 0 sinon
-    * @return 1 ou 0
-    * Réalisé par Jordan
-    */
-        int y = 0;
-        int nb = 0;
-        int longueur = strlen(carac1);
-        int long_motif = strlen(motif);
-        while((y < longueur) && (y < long_motif)){  //Tant que les caracteres des 2 chaines ne sont pas tous parcourus...
-            if(carac1[y] == motif[y]){
-                nb ++;
-            }
-            y++;
-        }
-
-        if(nb == long_motif){ //Si tous les caractères du motif correspondent
-            return 1;
-        }
-        return 0; //False
-
 }
 
 void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_execution[]){
@@ -121,14 +72,16 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
      * Réalisé par Jordan
      */
     //Cette fonction ajoute par effet de bord les données de l'annuaire.csv à la structure client.
-    char ligne[300];
 
+    char ligne[300];
     int client_index = 0;
+
     while (fgets(ligne, sizeof(ligne), fic) && client_index < clients_maxi) {
         int index = 0;
         char temp[70];
-        // Recupération du 1er champ (prenom)
-        int i = 0;
+         int i = 0;
+
+        // prenom
         while (ligne[index] != ',' && ligne[index] != '\n') {
             temp[i++] = ligne[index++];
         }
@@ -138,7 +91,7 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
         index++;
         i = 0;
 
-         // Recupération du 2ème champ (nom)
+         //nom
         while (ligne[index] != ',' && ligne[index] != '\n') {   //
             temp[i++] = ligne[index++];
         }
@@ -156,7 +109,7 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
 
         }
         else{
-            //Récupération du 3ème champ (Ville)
+            //ville
             while((ligne[index] != ' ') || ((ligne[index+1] > 'A') && (ligne[index+1] < 'Z'))) { //Cas spécial : recupérer les villes à plusieurs mots (ex : ST Etienne)
                 temp[i++] = ligne[index++];
                 }
@@ -165,7 +118,8 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
             strcpy(clients[client_index].ville, temp);
             index++;
             i = 0;
-            //Récupération du 4ème champ (code postal)
+
+            //code postal
             while (ligne[index] != ',' && ligne[index] != '\n') {   //
                 temp[i++] = ligne[index++];
             }
@@ -175,9 +129,9 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
             i = 0;
 
         }
-
         index++;
-        //Récupération du 5ème champ (telephone)
+
+        //telephone
         while (ligne[index] != ',' && ligne[index] != '\n') {
             temp[i++] = ligne[index++];
         }
@@ -187,7 +141,7 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
         index++;
         i = 0;
 
-        //recupération du 6ème champ (email)
+        //email
         while (ligne[index] != ',' && ligne[index] != '\n') {   //
             temp[i++] = ligne[index++];
         }
@@ -197,7 +151,7 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
         index++;
         i = 0;
 
-        //Récupération du 7ème champ (profession)
+        //profession
         while (ligne[index] != ',' && ligne[index] != '\n') {   //
             temp[i++] = ligne[index++];
         }
@@ -206,7 +160,8 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
         strcpy(clients[client_index].profession, temp);
         index++;
         i = 0;
-        //Récupération du 8ème champ (date de naissance)
+
+        //date de naissance
         while (ligne[index] != ',' && ligne[index] != '\n') {   //
             temp[i++] = ligne[index++];
         }
@@ -224,29 +179,47 @@ void enregistrer_csv (FILE *fic, Client *clients, int clients_maxi, char date_ex
     }
 }
 
-
-
-void demander_date(char *date){
+int calculer_age(char date_execution[], char date_nais[]){
     /**
-    * @param[out] date: chaîne de caractères
-    * @pre date est un pointeur valide vers une zone mémoire pouvant contenir au moins 11 caractères
-    * @post Remplit date avec une date valide entrée par l'utilisateur au format "JJ/MM/AAAA"
-    * @post Vérifie que la date est valide (jour ≤ 31, mois ≤ 12, taille exacte de 10 caractères)
+    * @param[in] date_execution: chaîne de caractères
+    * @param[in] date_nais: chaîne de caractères
+    * @pre date_execution est une chaîne valide représentant une date au format "JJ/MM/AAAA"
+    * @pre date_nais est une chaîne valide représentant une date au format "JJ/MM/AAAA"
+    * @post Calcule l'âge en années à partir de la date de naissance (date_nais) et de la date actuelle (date_execution)
+    * @post Si l'anniversaire n'est pas encore passé dans l'année courante, l'âge est réduit de 1
+    * @return int, représentant l'âge calculé
     * Réalisé par Jordan
     */
-    int jour = 0, mois = 0, annee = 0;
-    printf("Veuillez entrer la date a laquelle vous avez ouvert ce programme. \n(format : 'JJ/MM/AAAA' Exemple:'01/05/2024') :\n");
-    scanf("%s", date);
-    sscanf(date, "%d/%d/%d", &jour, &mois, &annee); //On récupère les chiffres à part
-    while((strlen(date) != 10) || (mois > 12) || (jour > 31)){
 
-        printf("Date invalide. Reessayez (format : JJ/MM/AAAA) : ");
-        scanf("%s", date);
-        sscanf(date, "%d/%d/%d", &jour, &mois, &annee);  // Relecture après chaque tentative
+    int jour_aujourdhui, mois_aujourdhui, annee_aujourdhui;
+    int jour_nais, mois_nais, annee_nais;
+
+    // Extraction des dates
+    sscanf(date_execution, "%d/%d/%d", &jour_aujourdhui, &mois_aujourdhui, &annee_aujourdhui);
+    sscanf(date_nais, "%d/%d/%d", &jour_nais, &mois_nais, &annee_nais);
+    int age = annee_aujourdhui - annee_nais;
+    // cas ou l'anniv n'est pas encore passé
+    if (mois_aujourdhui < mois_nais || (mois_aujourdhui == mois_nais && jour_aujourdhui < jour_nais)) {
+        age--;  // Réduire l'âge de 1 an
     }
+
+    return age;
 }
 
+void retirer_RLigne(char texte[]){
+    /**
+     * @param[in,out] texte: chaîne de caractères
+     * @pre texte est une chaîne de caractères valide
+     * @post Supprime le caractère '\n' final de texte s'il existe
+     * Realisé par Jordan
+     */
 
+    int longueur = strlen(texte);
+
+    if (longueur > 0 && texte[longueur - 1] == '\n') {    // Vérifier s'il y a un '\n' à la fin et le supprimer
+        texte[longueur - 1] = '\0'; // Remplacer le retour à la ligne par '\0'
+    }
+}
 
 void viderBuffer(){
     /**
@@ -271,6 +244,7 @@ void afficher_client(Client *clients, int ligne){
     *       téléphone, email, profession, date de naissance, et âge.
     * Realisé par Jordan
     */
+
     printf("\nClient %d:\nPrenom: %s\nNom: %s\nVille: %s\nCode Postal: %s\nTelephone: %s\nEmail: %s\nMetier: %s\nDate Naisssance: %s (%s ans)\n",
     ligne,
     clients[ligne-1].prenom,
@@ -284,16 +258,14 @@ void afficher_client(Client *clients, int ligne){
     clients[ligne-1].age);
 }
 
-
-
-int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
+int ajouter_client(Client **clients, int *nb_clients, char date_execution[]) {
     /**
      * @param[in,out] clients : [Client**]
      * @param[in,out] nb_clients : int*
-     * @param[in] date_ouverture : [char]
+     * @param[in] date_execution : [char]
      * @pre `clients` pointe vers un tableau de structures `Client` pré-alloué ou nul.
      *      `nb_clients` est un pointeur vers le nombre actuel de clients dans le tableau.
-     *      `date_ouverture` est une chaîne de caractères valide au format "JJ/MM/AAAA".
+     *      `date_execution` est une chaîne de caractères valide au format "JJ/MM/AAAA".
      * @post Ajoute un nouveau client au tableau pointé par `clients`.
      *       Les informations du client sont saisies auprès de l'utilisateur :
      *       - `telephone` est obligatoire, tous les autres champs sont optionnels.
@@ -304,7 +276,6 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     */
 
     int age;
-
     char num_tel[50], nom[50], prenom[50], email[50], metier[50], ville[51], cp[15], date_naissance[11];
 
     printf("Ajout d'un nouveau client :\n");
@@ -312,7 +283,7 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     // Réallocation de mémoire pour le tableau de clients
     Client *temp = realloc(*clients, (*nb_clients + 1) * sizeof(Client));
     if (temp == NULL) {
-        printf("Echec de la reallocation mémoire.\n");
+        printf("Echec de la reallocation memoire.\n");
         return 0;
     }
     *clients = temp;
@@ -326,6 +297,7 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
         fgets(num_tel, sizeof(num_tel), stdin);
     }
 
+    //telephone
     retirer_RLigne(num_tel);
     (*clients)[*nb_clients].telephone = calloc(strlen(num_tel) + 1, sizeof(char));
     if ((*clients)[*nb_clients].telephone == NULL) {
@@ -334,6 +306,7 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     }
     strcpy((*clients)[*nb_clients].telephone, num_tel);
 
+    //email
     printf("Saisissez l'email (Optionnel - Faire 'Entree' pour ne rien saisir) :\n");
     fgets(email, sizeof(email), stdin);
     retirer_RLigne(email);
@@ -344,6 +317,7 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     }
     strcpy((*clients)[*nb_clients].adresse_mel, email);
 
+    //nom
     printf("Saisissez le nom (Optionnel - Faire 'Entree' pour ne rien saisir) :\n");
     fgets(nom, sizeof(nom), stdin);
     retirer_RLigne(nom);
@@ -354,26 +328,29 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     }
     strcpy((*clients)[*nb_clients].nom, nom);
 
+    //prenom
     printf("Saisissez le prenom (Optionnel - Faire 'Entree' pour ne rien saisir) :\n");
     fgets(prenom, sizeof(prenom), stdin);
     retirer_RLigne(prenom);
     (*clients)[*nb_clients].prenom = calloc(strlen(prenom) + 1, sizeof(char));
     if ((*clients)[*nb_clients].prenom == NULL) {
-        printf("Echec d'allocation memoire pour le prénom.\n");
+        printf("Echec d'allocation memoire pour le prenom.\n");
         return 0;
     }
     strcpy((*clients)[*nb_clients].prenom, prenom);
 
-    printf("Saisissez la profession (Optionnel - Faire 'Entrée' pour ne rien saisir) :\n");
+    //profession
+    printf("Saisissez la profession (Optionnel - Faire 'Entree' pour ne rien saisir) :\n");
     fgets(metier, sizeof(metier), stdin);
     retirer_RLigne(metier);
     (*clients)[*nb_clients].profession = calloc(strlen(metier) + 1, sizeof(char));
     if ((*clients)[*nb_clients].profession == NULL) {
-        printf("Echec d'allocation mémoire pour la profession.\n");
+        printf("Echec d'allocation memoire pour la profession.\n");
         return 0;
     }
     strcpy((*clients)[*nb_clients].profession, metier);
 
+    //code postal
     printf("Saisissez le code postal (Optionnel - Faire 'Entree' pour ne rien saisir) :\n");
     fgets(cp, sizeof(cp), stdin);
     retirer_RLigne(cp);
@@ -384,6 +361,7 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     }
     strcpy((*clients)[*nb_clients].cp, cp);
 
+    //ville
     printf("Saisissez la ville (Optionnel - Faire 'Entree' pour ne rien saisir) :\n");
     fgets(ville, sizeof(ville), stdin);
     retirer_RLigne(ville);
@@ -394,114 +372,39 @@ int ajouter_client(Client **clients, int *nb_clients, char date_ouverture[]) {
     }
     strcpy((*clients)[*nb_clients].ville, ville);
 
+    //date de naissance
     printf("Saisissez la date de naissance (Optionnel - Faire 'Entree' pour ne rien saisir) :\n");
     fgets(date_naissance, sizeof(date_naissance), stdin);
     retirer_RLigne(date_naissance);
     strncpy((*clients)[*nb_clients].date_naissance, date_naissance, sizeof((*clients)[*nb_clients].date_naissance));
     strcpy((*clients)[*nb_clients].age, "NA"); // Par défaut, l'âge est initialisé comme non présent
     if(date_naissance[0] != '\0'){ //Si l'utilisateur a bien entré une date de naissance
-        age = calculer_age(date_ouverture, (*clients)[*nb_clients].date_naissance);
+        age = calculer_age(date_execution, (*clients)[*nb_clients].date_naissance);
         snprintf((*clients)[*nb_clients].age, 4, "%d", age); // Conversion de l'âge en chaine de caractere
     }
+
     // Mise à jour du compteur de clients
     (*nb_clients)++;
     printf("Client ajoute avec succes.\n");
     return 1;
 }
 
-
-
-
-int recherche_textuelle(int nb, Client clients[], char num_tel[], char nom[], char prenom[], char email[]){
-    /**
-     * @param[in] nb : int
-     * @param[in] clients : [Client]
-     * @param[in] num_tel, nom, prenom, email : [char]
-     * @pre clients est un tableau de taille nb contenant des éléments de type Client.
-     * Les champs de Client incluent `telephone`, `nom`, `prenom`, et `adresse_mel`, qui sont des chaînes de caractères valides.
-     * Les paramètres num_tel, nom, prenom, et email sont des motifs de recherche (num_tel ne peut pas être vide, tandis
-     * que les autres peuvent être vides pour ignorer un filtre).
-     * @post Renvoie la ligne (commençant à 1) du premier élément de clients correspondant à tous les critères fournis.
-     * Si aucun élément ne correspond, renvoie -1.
-     * Réalisé par Jordan
-     */
-    for(int i=0; i<nb;i++){  //On parcourt les d'elements du tableau
-            if ((strcasecmp(clients[i].telephone, num_tel) == 0) &&
-            ((strcasecmp(clients[i].nom, nom) == 0) || nom[0] == '\0') &&
-            ((strcasecmp(clients[i].prenom, prenom) == 0) || prenom[0] == '\0') &&
-            ((strcasecmp(clients[i].adresse_mel, email) == 0) || email[0] == '\0')) { // Si tous les critères correspondent
-            return i + 1;  // Renvoie la ligne correspondante
-        }
-    }
-    return -1;
-}
-
-
-
-void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], char nom[], char prenom[], char metier[], char cp[], char age[]){
-    /**
-     * @param[in] nb : int
-     * @param[in,out] apparition : [int]
-     * @param[in] clients : [Client]
-     * @param[in] nom, prenom, metier, cp, age : [char]
-     * @pre apparition est un tableau de taille nb+1 ; clients est un tableau de taille nb contenant des éléments de type Client.
-     * Les champs de Client incluent `nom`, `prenom`, `profession`, `cp`, et `age` qui sont des chaînes de caractères valides.
-     * Les paramètres nom, prenom, metier, cp, et age contiennent les motifs de recherche (ou chaînes vides pour ignorer un filtre).
-     * La fonction `est_correspondant_FILTRE` vérifie si un champ correspond à un motif donné.
-     * @post Remplit le tableau apparition avec les lignes (commençant à 1) des éléments de clients correspondant à tous les critères fournis (nom, prenom, metier, cp, et age).
-     * Réalisé par Jordan
-     */
-    int indice=0; //indice du tableau
-    for(int i=0; i<nb;i++){  //On parcours les d'elements du tableau
-        if((est_correspondant_FILTRE(clients[i].nom, nom)) &&  //On compare via une recherche type motif
-           (est_correspondant_FILTRE(clients[i].prenom, prenom)) &&
-           (est_correspondant_FILTRE(clients[i].profession, metier)) &&
-           (est_correspondant_FILTRE(clients[i].cp, cp)) &&
-           ((strcasecmp(clients[i].age, age) == 0) || age[0] == '\0')){ //Si les âges sont exactement les mêmes ou que rien n'a été saisi
-            apparition[indice] = i+1;  //On enregistre les lignes d'apparition dans un tableau
-            indice++;
-        }
-    }
-}
-
-void recherche_donnee_vide(int nb, int apparition[nb+1], Client clients[]){
-    /**
-     * @param[in] nb : int
-     * @param[in,out] apparition : [int]
-     * @param[in] clients : [Client]
-     * @pre apparition est un tableau de taille nb+1 ; clients est un tableau de taille nb contenant des éléments de type Client.
-     * Chaque élément de clients a des champs `telephone`, `nom`, `prenom`, `adresse_mel`, `ville`, `profession`, et `date_naissance`
-     * qui sont des chaînes de caractères valides.
-     * @post Remplit le tableau apparition avec les indices (commençant à 1) des éléments de clients où au moins un champ est vide.
-     * Réalisé par Jordan
-     */
-    int indice = 0;
-    for(int i=0; i<nb; i++){
-        if((clients[i].telephone[0] == '\0') || (clients[i].nom[0] == '\0') || (clients[i].prenom[0] == '\0') || (clients[i].adresse_mel[0] == '\0')  || (clients[i].ville[0] == '\0') || (clients[i].profession[0] == '\0') || (clients[i].date_naissance[0] == '\0')){
-            apparition[indice] = i+1;
-            indice++;
-        }
-    }
-}
-
-
-
-
-void modifier_client(Client *clients, int nb_clients, char date_ouverture[]) {
+void modifier_client(Client *clients, int nb_clients, char date_execution[]) {
     /**
      * @param[in,out] clients : [Client*]
      * @param[in] nb_clients : int
-     * @param[in] date_ouverture : [char]
+     * @param[in] date_execution : [char]
      * @pre `clients` est un tableau contenant `nb_clients` structures de type `Client`.
      *      Chaque champ de `Client` est correctement initialisé (allocation mémoire dynamique pour les chaînes de caractères, si applicable).
-     *      `date_ouverture` est une chaîne valide au format "JJ/MM/AAAA".
+     *      `date_execution` est une chaîne valide au format "JJ/MM/AAAA".
      * @post Permet à l'utilisateur de modifier les informations d'un client identifié par son numéro de téléphone.
      *       - Si un champ n'est pas modifié, sa valeur actuelle est conservée.
      *       - Les champs modifiés sont réalloués dynamiquement avec `calloc`, et la mémoire précédemment allouée est libérée avec `free`.
-     *       - Si une nouvelle date de naissance est fournie, le champ `age` est recalculé en fonction de `date_ouverture`.
+     *       - Si une nouvelle date de naissance est fournie, le champ `age` est recalculé en fonction de `date_execution`.
      *       Si aucun client correspondant au numéro de téléphone saisi n'est trouvé, la fonction affiche un message d'erreur et termine sans modification.
      * Réalisé par Leia
      */
+
     int age;
     char telephone[15];
     int client_trouve = -1;
@@ -512,7 +415,7 @@ void modifier_client(Client *clients, int nb_clients, char date_ouverture[]) {
     strtok(telephone, "\n");
 
     while(telephone[0] == '\n'){   //Si l'utilisateur n'a pas saisi de numero de telephone
-        printf("Vous devez saisir un num de tel : \n");
+        printf("Vous devez saisir un num de telephone : \n");
         fgets(telephone, 16, stdin);
     }
     retirer_RLigne(telephone);
@@ -523,7 +426,6 @@ void modifier_client(Client *clients, int nb_clients, char date_ouverture[]) {
             break;
         }
     }
-
 
     if (client_trouve == -1) {
         printf("Aucun client trouve avec ce numero de telephone.\n");
@@ -536,8 +438,9 @@ void modifier_client(Client *clients, int nb_clients, char date_ouverture[]) {
     printf("Laissez vide pour ne pas modifier le champ.\n");
 
     char buffer[100];
-
     viderBuffer();
+
+    //prenom
     printf("Nouveau prenom (%s) : ", clients[client_trouve].prenom);
     fgets(buffer, sizeof(buffer), stdin);
     if (strcmp(buffer, "\n") != 0) { // Vérifier si l'utilisateur n'a pas appuyé uniquement sur Entrée
@@ -547,6 +450,7 @@ void modifier_client(Client *clients, int nb_clients, char date_ouverture[]) {
         strcpy(clients[client_trouve].prenom, buffer);  // Copier le contenu de buffer dans prenom
     }
 
+    //nom
     printf("Nouveau nom (%s) : ", clients[client_trouve].nom);
     fgets(buffer, sizeof(buffer), stdin);
     if (strcmp(buffer, "\n") != 0) {
@@ -556,6 +460,7 @@ void modifier_client(Client *clients, int nb_clients, char date_ouverture[]) {
         strcpy(clients[client_trouve].nom, buffer);
     }
 
+    //ville
     printf("Nouvelle ville (%s) : ", clients[client_trouve].ville);
     fgets(buffer, sizeof(buffer), stdin);
     if (strcmp(buffer, "\n") != 0) {
@@ -565,6 +470,7 @@ void modifier_client(Client *clients, int nb_clients, char date_ouverture[]) {
         strcpy(clients[client_trouve].ville, buffer);
     }
 
+    //code postal
     printf("Nouveau code postal (%s) : ", clients[client_trouve].cp);
     fgets(buffer, sizeof(buffer), stdin);
     if (strcmp(buffer, "\n") != 0) {
@@ -574,6 +480,7 @@ void modifier_client(Client *clients, int nb_clients, char date_ouverture[]) {
         strcpy(clients[client_trouve].cp, buffer);
     }
 
+    //email
     printf("Nouvelle adresse email (%s) : ", clients[client_trouve].adresse_mel);
     fgets(buffer, sizeof(buffer), stdin);
     if (strcmp(buffer, "\n") != 0) {
@@ -583,6 +490,7 @@ void modifier_client(Client *clients, int nb_clients, char date_ouverture[]) {
         strcpy(clients[client_trouve].adresse_mel, buffer);
     }
 
+    //profession
     printf("Nouvelle profession (%s) : ", clients[client_trouve].profession);
     fgets(buffer, sizeof(buffer), stdin);
     if (strcmp(buffer, "\n") != 0) {
@@ -592,13 +500,14 @@ void modifier_client(Client *clients, int nb_clients, char date_ouverture[]) {
         strcpy(clients[client_trouve].profession, buffer);
     }
 
+    //date de naissance
     printf("Nouvelle date de naissance (%s) : ", clients[client_trouve].date_naissance);
     fgets(buffer, sizeof(buffer), stdin);
     if (strcmp(buffer, "\n") != 0) {
         strtok(buffer, "\n");
         strncpy(clients[client_trouve].date_naissance, buffer, 11); // Copie jusqu'à 10 caractères pour la date (format DD/MM/YYYY)
         clients[client_trouve].date_naissance[10] = '\0';  // Assure que la chaîne est terminée par '\0'
-        age = calculer_age(date_ouverture, clients[client_trouve].date_naissance);
+        age = calculer_age(date_execution, clients[client_trouve].date_naissance);
         snprintf(clients[client_trouve].age, 4, "%d", age); // Conversion de l'âge en chaine de caractere
     }
 
@@ -619,26 +528,27 @@ void supprimer_client(Client **clients, int *nb_clients) {
      *       - Si `*nb_clients` devient nul, le tableau `clients` est également mis à jour pour refléter la réallocation (ou libération).
      * Réalisé par Leia
      */
+
     char telephone[15];
     int client_trouve = -1;
+
     viderBuffer();
     printf("Entrez le numero de telephone du client a supprimer : ");
     fgets(telephone, sizeof(telephone), stdin);
     retirer_RLigne(telephone);
+
     // Recherche du client par numéro de téléphone
-
     for (int i = 0; i < (*nb_clients); i++) {
-
         if (strcmp((*clients)[i].telephone, telephone) == 0) {
-
             client_trouve = i;
             break;  // Client trouvé, on sort de la boucle
         }
     }
     if (client_trouve == -1) {
-        printf("Aucun client trouvE avec ce numero de telephone.\n");
+        printf("Aucun client trouve avec ce numero de telephone.\n");
         return;  // Si aucun client n'est trouvé, on arrête l'exécution
     }
+
     // Libération de la mémoire allouée dynamiquement pour le client trouvé
     free((*clients)[client_trouve].telephone);
     free((*clients)[client_trouve].adresse_mel);
@@ -652,7 +562,7 @@ void supprimer_client(Client **clients, int *nb_clients) {
     for (int i = client_trouve; i < *nb_clients - 1; i++) {
         (*clients)[i] = (*clients)[i + 1];
     }
-    (*nb_clients)--;  // On décrémente le nombre de clients
+    (*nb_clients)--; 
 
     // Réallocation du tableau pour ajuster la taille
     Client *temp = realloc(*clients, (*nb_clients) * sizeof(Client));
@@ -667,53 +577,135 @@ void supprimer_client(Client **clients, int *nb_clients) {
     printf("Client supprime avec succes.\n");
 }
 
-void sauvegarder_clients(FILE *fic, Client *clients, int nb_clients) {
+int recherche_textuelle(int nb, Client clients[], char num_tel[], char nom[], char prenom[], char email[]){
     /**
-     * @param[in,out] fic : FILE*
-     * @param[in] clients : [Client*]
-     * @param[in] nb_clients : int
-     * @pre `fic` est un fichier ouvert en écriture (ou écriture/ajout).
-     *      `clients` est un tableau contenant `nb_clients` structures de type `Client`.
-     *      Chaque champ des structures `Client` a été initialisé.
-     * @post Sauvegarde les données des clients dans le fichier spécifié, une ligne par client, au format CSV.
-     *       - Les champs "NULL" dans les structures sont ignorés et remplacés par des chaînes vides.
-     *       - Si une erreur survient lors de l'écriture, un message d'erreur est affiché, et l'opération s'arrête immédiatement.
-     *       - Le fichier est fermé après la sauvegarde, sauf en cas d'erreur importante empêchant sa fermeture.
-     *       Affiche un message confirmant la réussite de l'opération.
-     * Réalisé par Leia
+     * @param[in] nb : int
+     * @param[in] clients : [Client]
+     * @param[in] num_tel, nom, prenom, email : [char]
+     * @pre clients est un tableau de taille nb contenant des éléments de type Client.
+     * Les champs de Client incluent `telephone`, `nom`, `prenom`, et `adresse_mel`, qui sont des chaînes de caractères valides.
+     * Les paramètres num_tel, nom, prenom, et email sont des motifs de recherche (num_tel ne peut pas être vide, tandis
+     * que les autres peuvent être vides pour ignorer un filtre).
+     * @post Renvoie la ligne (commençant à 1) du premier élément de clients correspondant à tous les critères fournis.
+     * Si aucun élément ne correspond, renvoie -1.
+     * Réalisé par Jordan
      */
-    if (fic == NULL) {
-        perror("Erreur d'ouverture du fichier");
-        return;
-    }
 
-    printf("Sauvegarde des clients :\n");
-
-    for (int i = 0; i < nb_clients; i++) {
-        // Vérification et écriture des données
-        int code_retour = fprintf(fic, "%s,%s,%s %s,%s,%s,%s,%s\n",
-                strcmp(clients[i].prenom, "NULL") != 0 ? clients[i].prenom : "",
-                strcmp(clients[i].nom, "NULL") != 0 ? clients[i].nom : "",
-                strcmp(clients[i].ville, "NULL") != 0 ? clients[i].ville : "",
-                strcmp(clients[i].cp, "NULL") != 0 ? clients[i].cp : "",
-                clients[i].telephone,
-                strcmp(clients[i].adresse_mel, "NULL") != 0 ? clients[i].adresse_mel : "",
-                strcmp(clients[i].profession, "NULL") != 0 ? clients[i].profession : "",
-                strcmp(clients[i].date_naissance, "NULL") != 0 ? clients[i].date_naissance : "");
-
-        if (code_retour < 0) {
-            perror("Erreur lors de l'ecriture dans le fichier");
-            fclose(fic);
-            return;
+    for(int i=0; i<nb;i++){  //On parcourt les d'elements du tableau
+        if ((strcasecmp(clients[i].telephone, num_tel) == 0) &&
+        ((strcasecmp(clients[i].nom, nom) == 0) || nom[0] == '\0') &&
+        ((strcasecmp(clients[i].prenom, prenom) == 0) || prenom[0] == '\0') &&
+        ((strcasecmp(clients[i].adresse_mel, email) == 0) || email[0] == '\0')) { // Si tous les critères correspondent
+            return i + 1;  // Renvoie la ligne correspondante
         }
     }
-
-    fclose(fic);
-    printf("Modifications sauvegardees dans le fichier\n");
+    return -1;
 }
 
+void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], char nom[], char prenom[], char metier[], char cp[], char age[]){
+    /**
+     * @param[in] nb : int
+     * @param[in,out] apparition : [int]
+     * @param[in] clients : [Client]
+     * @param[in] nom, prenom, metier, cp, age : [char]
+     * @pre apparition est un tableau de taille nb+1 ; clients est un tableau de taille nb contenant des éléments de type Client.
+     * Les champs de Client incluent `nom`, `prenom`, `profession`, `cp`, et `age` qui sont des chaînes de caractères valides.
+     * Les paramètres nom, prenom, metier, cp, et age contiennent les motifs de recherche (ou chaînes vides pour ignorer un filtre).
+     * La fonction `est_correspondant_FILTRE` vérifie si un champ correspond à un motif donné.
+     * @post Remplit le tableau apparition avec les lignes (commençant à 1) des éléments de clients correspondant à tous les critères fournis (nom, prenom, metier, cp, et age).
+     * Réalisé par Jordan
+     */
 
+    int indice=0; //indice du tableau
 
+    for(int i=0; i<nb;i++){  //On parcours les d'elements du tableau
+        if((est_correspondant_FILTRE(clients[i].nom, nom)) &&  //On compare via une recherche type motif
+           (est_correspondant_FILTRE(clients[i].prenom, prenom)) &&
+           (est_correspondant_FILTRE(clients[i].profession, metier)) &&
+           (est_correspondant_FILTRE(clients[i].cp, cp)) &&
+           ((strcasecmp(clients[i].age, age) == 0) || age[0] == '\0')){ //Si les âges sont exactement les mêmes ou que rien n'a été saisi
+            apparition[indice] = i+1;  //On enregistre les lignes d'apparition dans un tableau
+            indice++;
+        }
+    }
+}
+
+int est_correspondant_FILTRE(char carac1[], char motif[]){
+    /**
+    * @param[in] carac1: chaîne de caractères
+    * @param[in] motif: chaîne de caractères
+    * @pre carac1 et motif sont des chaînes de caractères valides
+    * @post Renvoie 1 si motif correspond partiellement à carac1, 0 sinon
+    * @return 1 ou 0
+    * Réalisé par Jordan
+    */
+
+    int y = 0;
+    int nb = 0;
+    int longueur = strlen(carac1);
+    int long_motif = strlen(motif);
+
+    while((y < longueur) && (y < long_motif)){  //Tant que les caracteres des 2 chaines ne sont pas tous parcourus...
+        if(carac1[y] == motif[y]){
+            nb ++;
+        }
+        y++;
+    }
+
+    if(nb == long_motif){ //Si tous les caractères du motif correspondent
+        return 1;
+    }
+    return 0; //False
+}
+
+void afficher_avec_tri(Client *clients, int nb_clients) {
+    /**
+     * @param[in,out] clients: tableau de structures Client
+     * @param[in] nb_clients: int
+     * @pre nb_clients > 0
+     * @pre clients est un tableau valide contenant nb_clients structures Client
+     * @post Affiche les clients triés selon un critère choisi par l'utilisateur :
+     *       . 1 pour le tri par nom
+     *       . 2 pour le tri par code postal
+     *       . 3 pour le tri par profession
+     *       . 4 pour le tri par date de naissance
+     * @post Aucun tri n'est effectué si le choix est invalide
+     * Réalisé par Leia
+     */
+
+    int choix;
+
+    printf("\nChoisissez un critere de tri :\n");
+    printf("1. Nom\n");
+    printf("2. Code postal\n");
+    printf("3. Profession\n");
+    printf("4. Date de naissance\n");
+    printf("Entrez votre choix : ");
+    scanf("%d", &choix);
+    getchar(); // Nettoyer le tampon
+
+    switch (choix) {
+        case 1:
+            trier_clients(clients, nb_clients, "nom");
+            break;
+        case 2:
+            trier_clients(clients, nb_clients, "code_postal");
+            break;
+        case 3:
+            trier_clients(clients, nb_clients, "profession");
+            break;
+        case 4:
+            trier_clients(clients, nb_clients, "date_naissance");
+            break;
+        default:
+            printf("Choix invalide, aucun tri effectue.\n");
+            return;
+    }
+
+    for(int i=1; i<= nb_clients; i++){
+        afficher_client(clients, i);
+    }
+}
 
 void trier_clients(Client* clients, int nb_clients, const char* critere) {
     /**
@@ -729,6 +721,7 @@ void trier_clients(Client* clients, int nb_clients, const char* critere) {
      *       - "profession" : tri insensible à la casse par ordre alphabétique des professions
      *       - "date_naissance" : tri chronologique des dates de naissance (jj/mm/aaaa)
      */
+
     for (int i = 0; i < nb_clients - 1; i++) {
         int indice_min = i;
 
@@ -806,56 +799,72 @@ void trier_clients(Client* clients, int nb_clients, const char* critere) {
             clients[i] = clients[indice_min];
             clients[indice_min] = temp;
         }
-
     }
 }
-void afficher_avec_tri(Client *clients, int nb_clients) {
+
+void recherche_donnee_vide(int nb, int apparition[nb+1], Client clients[]){
     /**
-     * @param[in,out] clients: tableau de structures Client
-     * @param[in] nb_clients: int
-     * @pre nb_clients > 0
-     * @pre clients est un tableau valide contenant nb_clients structures Client
-     * @post Affiche les clients triés selon un critère choisi par l'utilisateur :
-     *       . 1 pour le tri par nom
-     *       . 2 pour le tri par code postal
-     *       . 3 pour le tri par profession
-     *       . 4 pour le tri par date de naissance
-     * @post Aucun tri n'est effectué si le choix est invalide
+     * @param[in] nb : int
+     * @param[in,out] apparition : [int]
+     * @param[in] clients : [Client]
+     * @pre apparition est un tableau de taille nb+1 ; clients est un tableau de taille nb contenant des éléments de type Client.
+     * Chaque élément de clients a des champs `telephone`, `nom`, `prenom`, `adresse_mel`, `ville`, `profession`, et `date_naissance`
+     * qui sont des chaînes de caractères valides.
+     * @post Remplit le tableau apparition avec les indices (commençant à 1) des éléments de clients où au moins un champ est vide.
+     * Réalisé par Jordan
+     */
+
+    int indice = 0;
+    for(int i=0; i<nb; i++){
+        if((clients[i].telephone[0] == '\0') || (clients[i].nom[0] == '\0') || (clients[i].prenom[0] == '\0') || (clients[i].adresse_mel[0] == '\0')  || (clients[i].ville[0] == '\0') || (clients[i].profession[0] == '\0') || (clients[i].date_naissance[0] == '\0')){
+            apparition[indice] = i+1;
+            indice++;
+        }
+    }
+}
+
+void sauvegarder_clients(FILE *fic, Client *clients, int nb_clients) {
+    /**
+     * @param[in,out] fic : FILE*
+     * @param[in] clients : [Client*]
+     * @param[in] nb_clients : int
+     * @pre `fic` est un fichier ouvert en écriture (ou écriture/ajout).
+     *      `clients` est un tableau contenant `nb_clients` structures de type `Client`.
+     *      Chaque champ des structures `Client` a été initialisé.
+     * @post Sauvegarde les données des clients dans le fichier spécifié, une ligne par client, au format CSV.
+     *       - Les champs "NULL" dans les structures sont ignorés et remplacés par des chaînes vides.
+     *       - Si une erreur survient lors de l'écriture, un message d'erreur est affiché, et l'opération s'arrête immédiatement.
+     *       - Le fichier est fermé après la sauvegarde, sauf en cas d'erreur importante empêchant sa fermeture.
+     *       Affiche un message confirmant la réussite de l'opération.
      * Réalisé par Leia
      */
-    int choix;
 
-    printf("\nChoisissez un critere de tri :\n");
-    printf("1. Nom\n");
-    printf("2. Code postal\n");
-    printf("3. Profession\n");
-    printf("4. Date de naissance\n");
-    printf("Entrez votre choix : ");
-    scanf("%d", &choix);
-    getchar(); // Nettoyer le tampon
+    if (fic == NULL) {
+        perror("Erreur d'ouverture du fichier");
+        return;
+    }
 
-    switch (choix) {
-        case 1:
-            trier_clients(clients, nb_clients, "nom");
-            break;
-        case 2:
-            trier_clients(clients, nb_clients, "code_postal");
-            break;
-        case 3:
-            trier_clients(clients, nb_clients, "profession");
-            break;
-        case 4:
-            trier_clients(clients, nb_clients, "date_naissance");
-            break;
-        default:
-            printf("Choix invalide, aucun tri effectue.\n");
+    printf("Sauvegarde des clients :\n");
+
+    for (int i = 0; i < nb_clients; i++) {
+        // Vérification et écriture des données
+        int code_retour = fprintf(fic, "%s,%s,%s %s,%s,%s,%s,%s\n",
+                strcmp(clients[i].prenom, "NULL") != 0 ? clients[i].prenom : "",
+                strcmp(clients[i].nom, "NULL") != 0 ? clients[i].nom : "",
+                strcmp(clients[i].ville, "NULL") != 0 ? clients[i].ville : "",
+                strcmp(clients[i].cp, "NULL") != 0 ? clients[i].cp : "",
+                clients[i].telephone,
+                strcmp(clients[i].adresse_mel, "NULL") != 0 ? clients[i].adresse_mel : "",
+                strcmp(clients[i].profession, "NULL") != 0 ? clients[i].profession : "",
+                strcmp(clients[i].date_naissance, "NULL") != 0 ? clients[i].date_naissance : "");
+
+        if (code_retour < 0) {
+            perror("Erreur lors de l'ecriture dans le fichier");
+            fclose(fic);
             return;
+        }
     }
 
-    for(int i=1; i<= nb_clients; i++){
-        afficher_client(clients, i);
-    }
+    fclose(fic);
+    printf("Modifications sauvegardees dans le fichier\n");
 }
-
-
-
