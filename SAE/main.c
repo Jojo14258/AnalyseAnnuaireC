@@ -74,7 +74,7 @@ int main() {
 
                     fgets(num_tel, 51, stdin);
                     while(num_tel[0] == '\n'){   //Si l'utilisateur n'a pas saisi de numero de telephone
-                        printf("Vous devez saisir un num de telephone : \n");
+                        printf("Vous devez saisir un numero de telephone : \n");
                         fgets(num_tel, 51, stdin);
                     }
                     retirer_RLigne(num_tel);

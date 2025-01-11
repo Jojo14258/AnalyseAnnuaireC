@@ -72,22 +72,23 @@
 1735590785 c:\users\jordan\documents\espace_travail\sae_s1.01et2\sae\fonctions.h
 	"type.h"
 
-1736544181 source:c:\users\jordan\documents\2eme_espace_travail\sae_s1.01et2\sae\main.c
+1736606202 source:c:\users\jordan\documents\2eme_espace_travail\sae_s1.01et2\sae\main.c
 	<stdio.h>
 	<stdlib.h>
 	<string.h>
 	"fonctions.h"
 	"type.h"
 
-1736541856 c:\users\jordan\documents\2eme_espace_travail\sae_s1.01et2\sae\fonctions.h
+1736599514 c:\users\jordan\documents\2eme_espace_travail\sae_s1.01et2\sae\fonctions.h
 	"type.h"
 
-1736541474 c:\users\jordan\documents\2eme_espace_travail\sae_s1.01et2\sae\type.h
+1736599514 c:\users\jordan\documents\2eme_espace_travail\sae_s1.01et2\sae\type.h
 
-1736593526 source:c:\users\jordan\documents\2eme_espace_travail\sae_s1.01et2\sae\fonctions.c
+1736610768 source:c:\users\jordan\documents\2eme_espace_travail\sae_s1.01et2\sae\fonctions.c
 	<stdio.h>
 	<stdlib.h>
 	<string.h>
+	<ctype.h>
 	"type.h"
 
 1736420518 source:z:\sae dev\sae_s1.01et2\sae\fonctions.c
