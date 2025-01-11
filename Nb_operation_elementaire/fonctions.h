@@ -9,6 +9,7 @@ int calculer_age(char date_aujourdhui[], char date_nais[]);
 int recherche_textuelle(int nb, Client clients[], char num_tel[], char nom[], char prenom[], char email[], int *compteur_op);
 void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], char nom[], char prenom[], char metier[], char cp[], char age[], int *compteur_op);
 int est_correspondant_FILTRE(char carac1[], char motif[], int *compteur_op);
+void trier_clients(Client* clients, int nb_clients, const char* critere, int *compteur_op);
 
 #endif // FONCTIONS_H_INCLUDED
 

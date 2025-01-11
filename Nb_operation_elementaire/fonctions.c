@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include "type.h"
-
 
 
 int compterLignesCSV(FILE *fichier) {
@@ -73,10 +73,10 @@ int est_correspondant_FILTRE(char carac1[], char motif[], int *compteur_op){
     * @return 1 ou 0
     * Réalisé par Jordan
     */
-        int y = 0; (*compteur_op) +=2; //2 opérations : initialisation de la variable et assignation à 0
-        int nb = 0; (*compteur_op) +=2; //2 opérations : initialisation de la variable et assignation à 0
-        int longueur = strlen(carac1); (*compteur_op) +=3;  //3 opérations : initialisation de la variable, assignation d'une valeur et utilisation d'une fonction pré-programmé
-        int long_motif = strlen(motif); (*compteur_op) +=3;  //3 opérations : initialisation de la variable, assignation d'une valeur et utilisation d'une fonction pré-programmé
+        int y = 0; (*compteur_op) +=1; //1 opération : initialisation de variable
+        int nb = 0; (*compteur_op) +=1; //1 opération : initialisation de variable
+        int longueur = strlen(carac1); (*compteur_op) +=2;  //2 opérations : initialisation de la variable et utilisation d'une fonction pré-programmé
+        int long_motif = strlen(motif); (*compteur_op) +=2;  //2 opérations : initialisation de la variable et utilisation d'une fonction pré-programmé
         while((y < longueur) && (y < long_motif)){ (*compteur_op) +=3; //3 opérations : comparaisons '<' (x2) et '&&'
             if(carac1[y] == motif[y]){ (*compteur_op) +=3; //3 opérations : accès à la valeur d'un tableau (x2) et comparaison '=='
                 nb++; (*compteur_op) +=1;   //1 opération : incrémentation de la variable
@@ -225,19 +225,20 @@ int recherche_textuelle(int nb, Client clients[], char num_tel[], char nom[], ch
      * @param[in] num_tel, nom, prenom, email : [char]
      * @pre clients est un tableau de taille nb contenant des éléments de type Client.
      * Les champs de Client incluent `telephone`, `nom`, `prenom`, et `adresse_mel`, qui sont des chaînes de caractères valides.
-     * Les paramètres num_tel, nom, prenom, et email sont des motifs de recherche (num_tel ne peut pas être vide, tandis que les autres peuvent être vides pour ignorer un filtre).
+     * Les paramètres num_tel, nom, prenom, et email sont des motifs de recherche (num_tel ne peut pas être vide, tandis
+     * que les autres peuvent être vides (chaine de caractère ayant pour unique élément le caractere nul) pour ignorer un critère).
      * @post Renvoie la ligne (commençant à 1) du premier élément de clients correspondant à tous les critères fournis.
      * Si aucun élément ne correspond, renvoie -1.
      * Réalisé par Jordan
      */
-    *compteur_op = 0;
+    *compteur_op = 1; //Déclaration de variable dans le for
     for (int i = 0; i < nb; i++) { (*compteur_op) += 2; //2 opérations répétées dans le if : la comparaison i < nb et l'incrémentation i++
-        if ((strcasecmp(clients[i].telephone, num_tel) == 0) && //4 opérations : accès indice, utilisation strcasecmp(), comparaison '==' et '&&'
-            ((strcasecmp(clients[i].nom, nom) == 0) || nom[0] == '\0') &&  //6 opérations : accès indice (x2), utilisation strcasecmp(), comparaison == (x2) et '&&'
-            ((strcasecmp(clients[i].prenom, prenom) == 0) || prenom[0] == '\0') && //6 opérations : accès indice (x2), utilisation strcasecmp(), comparaison == (x2) et '&&'
-            ((strcasecmp(clients[i].adresse_mel, email) == 0) || email[0] == '\0')) {  //5 opérations : accès indice (x2), utilisation strcasecmp(), comparaison == (x2)
+        if ((strcasecmp(clients[i].telephone, num_tel) == 0 || (num_tel[0] == '\0')) && //8 opérations : accès indice/structure (x3), utilisation strcasecmp(), comparaison '==' (x2),  '&&' et '||'
+            ((strcasecmp(clients[i].nom, nom) == 0) || nom[0] == '\0') &&  //8 opérations : accès indice/structure (x3), utilisation strcasecmp(), comparaison == (x2), '&&' et  '||'
+            ((strcasecmp(clients[i].prenom, prenom) == 0) || prenom[0] == '\0') && //8 opérations : accès indice/structure (x3), utilisation strcasecmp(), comparaison == (x2), '&&' et '||'
+            ((strcasecmp(clients[i].adresse_mel, email) == 0) || email[0] == '\0')) {  //7 opérations : accès indice/structure (x3), utilisation strcasecmp(), comparaison == (x2) et '||'
             return i + 1;
-        } ( *compteur_op)+= 23; //addition des opérations de test L.248 à 251
+        } ( *compteur_op)+= 33; //addition des opérations de test L.248 à 251
     }
     return -1;
 }
@@ -256,25 +257,117 @@ void recherche_textuelle_FILTRE(int nb, int apparition[nb+1], Client clients[], 
      * Réalisé par Jordan
      */
     *compteur_op = 0;
-    int indice = 0; (*compteur_op)+=2; //création d'un entier et assignation
+    int indice = 0; (*compteur_op)+=2; //Initialisation de la variable ici et dans le for
     for (int i = 0; i < nb; i++) { (*compteur_op) += 2; //2 opérations répétées dans le if : i< nb et i++
-        if ((est_correspondant_FILTRE(clients[i].nom, nom, compteur_op)) && //3+ Opérations : incrémentation dans est_correspondant + comparaison &&
-            (est_correspondant_FILTRE(clients[i].prenom, prenom, compteur_op)) && // 3+ Opérations : incrémentation dans est_correspondant + comparaison &&
-            (est_correspondant_FILTRE(clients[i].profession, metier, compteur_op)) && // 3+ Opération : incrémentation dans est_correspondant + comparaison &&
-            (est_correspondant_FILTRE(clients[i].cp, cp, compteur_op)) &&  // 3+ Opération : incrémentation dans est_correspondant + comparaison &&
-            ((strcasecmp(clients[i].age, age) == 0) || age[0] == '\0')) { //6 Opérations : Utilisation de strcmp, accès à l'indice du tableau (x2), comparaison '==' (x2) et '||'
+        if ((est_correspondant_FILTRE(clients[i].nom, nom, compteur_op)) && //3+ Opérations : accès structure/indice (x2), omparaison &&, voir plus (dans est_correspondant)
+            (est_correspondant_FILTRE(clients[i].prenom, prenom, compteur_op)) && //3+ Opérations : accès structure/indice (x2), omparaison &&, voir plus (dans est_correspondant)
+            (est_correspondant_FILTRE(clients[i].profession, metier, compteur_op)) && //3+ Opérations : accès structure/indice (x2), omparaison &&, voir plus (dans est_correspondant)
+            (est_correspondant_FILTRE(clients[i].cp, cp, compteur_op)) &&  //3+ Opérations : accès structure/indice (x2), omparaison &&, voir plus (dans est_correspondant)
+            ((strcasecmp(clients[i].age, age) == 0) || age[0] == '\0')) { //7 Opérations : Utilisation de strcmp, accès à l'indice/structure (x3), comparaison '==' (x2) et '||'
             apparition[indice] = i + 1; //3 Opérations : Accès à l'indice du tableau, assignation et addition
             indice++;  //1 Opération Incrémentation
-        } (*compteur_op) += 22; //Addition des opérations L.275 281
+        } (*compteur_op) += 23; //Addition des opérations L.262 à 268
     }
 }
 
 
 
+void trier_clients(Client* clients, int nb_clients, const char* critere, int *compteur_op){
+    /**
+     * @param[in,out] clients: tableau de structures Client
+     * @param[in] nb_clients: int
+     * @param[in] critere: chaîne de caractères
+     * @pre nb_clients > 0
+     * @pre clients est un tableau valide contenant nb_clients structures Client
+     * @pre critere est l'une des valeurs suivantes : "nom", "code_postal", "profession", "date_naissance"
+     * @post Trie le tableau clients en fonction du critère spécifié :
+     *       - "nom" : tri insensible à la casse par ordre alphabétique des noms
+     *       - "code_postal" : tri par ordre alphabétique des codes postaux
+     *       - "profession" : tri insensible à la casse par ordre alphabétique des professions
+     *       - "date_naissance" : tri chronologique des dates de naissance (jj/mm/aaaa)
+     * Réalisé par Leia
+     */
+    (*compteur_op)++; //1 opération : initialisation de variable dans la boucle for
+    for (int i = 0; i < nb_clients - 1; i++) { (*compteur_op)+= 3; //3 opérations : comparaison '<', soustraction, et incrémentation i
+        int indice_min = i; (*compteur_op)++; // 1 opération : initialisation de variable*
+        (*compteur_op) += 2; // Initialisation de variable et addition par 1 dans la boucle for
+        for (int j = i + 1; j < nb_clients; j++) { (*compteur_op)+= 2;
+            int comparaison = 0;
+            if (strcmp(critere, "nom") == 0) {
+                // insensible à la casse
+                const char* str1 = clients[j].nom;
+                const char* str2 = clients[indice_min].nom;
+                while (*str1 && *str2) {
+                    char c1 = tolower((unsigned char)*str1);
+                    char c2 = tolower((unsigned char)*str2);
+                    if (c1 != c2) {
+                        comparaison = c1 - c2;
+                        break;
+                    }
+                    str1++;
+                    str2++;
+                }
+                if (comparaison == 0) {
+                    comparaison = tolower((unsigned char)*str1) - tolower((unsigned char)*str2); //on ne rentre pas toujours dans le if
+                }
+            }
+
+
+            else if (strcmp(critere, "code_postal") == 0){ //le 1er if est vrai donc pas d'opération
+                comparaison = strcmp(clients[j].cp, clients[indice_min].cp); //On n'entre pas dans la condition
+            }
+
+            else if (strcmp(critere, "profession") == 0){ //le 1er if est vrai donc pas d'opération
+                // insensible a la casse
+                const char* str1 = clients[j].profession; //On n'entre pas dans la condition
+                const char* str2 = clients[indice_min].profession;
+
+                while (*str1 && *str2) {
+                    char c1 = tolower((unsigned char)*str1);
+                    char c2 = tolower((unsigned char)*str2);
+
+                    if (c1 != c2) {
+                        comparaison = c1 - c2;
+                        break;
+                    }
+                    str1++;
+                    str2++;
+                }
+                if (comparaison == 0) {
+                    comparaison = tolower((unsigned char)*str1) - tolower((unsigned char)*str2);
+                }
+            }
+
+            else if (strcmp(critere, "date_naissance") == 0) {    //le 1er if est vrai donc pas d'opération
+                int jour_a, mois_a, annee_a, jour_b, mois_b, annee_b;
+
+                sscanf(clients[j].date_naissance, "%2d/%2d/%4d", &annee_a, &mois_a, &jour_a);
+                sscanf(clients[indice_min].date_naissance, "%2d/%2d/%4d", &annee_b, &mois_b, &jour_b);
+
+                if (jour_a != jour_b) {
+                    comparaison = jour_a - jour_b;
+                } else if (mois_a != mois_b) {
+                    comparaison = mois_a - mois_b;
+                } else {
+                    comparaison = annee_a - annee_b;
+                }
+            }
+            if (comparaison < 0) {
+                indice_min = j;
+            }
+        }
 
 
 
 
+        // echange des clients si nécessaire
+        if (indice_min != i) {
+            Client temp = clients[i];
+            clients[i] = clients[indice_min];
+            clients[indice_min] = temp;
+        }
+    }
+}
 
 
 
